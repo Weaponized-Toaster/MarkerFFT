@@ -68,4 +68,6 @@ Run `python main.py` with no arguments to be asked for everything, or `--help` f
 
 ## Credits
 
+Made by [Sans_the_Skeleton](https://onlinesequencer.net/members/195356).
+
 The sines-plus-noise marker method comes from spl@'s FFT sequences on Online Sequencer.
