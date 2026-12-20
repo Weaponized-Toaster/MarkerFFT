@@ -3,7 +3,7 @@
 Online Sequencer FFT, but with markers and synthesizers.
 
 MarkerFFT turns a song into an [Online Sequencer](https://onlinesequencer.net) `.sequence` file.
-It follows the method spl@ used for their FFT sequences: 144 synthesizer voices each hold one
+It follows the method [spl@](https://onlinesequencer.net/members/102139) used for their FFT sequences: 144 synthesizer voices each hold one
 long note, and hundreds of thousands of volume, pan and detune markers turn them into the song.
 
 - **112 sine voices** carry anything with a pitch: vocals, instruments, bass.
