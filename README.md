@@ -14,7 +14,7 @@ no samples, just 144 synthesizer voices and a mountain of markers.
 
 [Quick start](#-quick-start) •
 [The GUI](#%EF%B8%8F-the-gui) •
-[Command line](#-the-command-line) •
+[Command line](#%EF%B8%8F-the-command-line) •
 [Publishing](#-publishing-on-online-sequencer) •
 [Settings](#%EF%B8%8F-every-setting) •
 [How it works](#-how-it-works) •
