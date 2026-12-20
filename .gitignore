@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Songs, results and previews: big, and usually someone else's music
+*.mp3
+*.wav
+*.flac
+*.ogg
+*.m4a
+*.mp4
+*.aac
+*.opus
+*.webm
+*.sequence
+*.json
+*.part
+!osfft/settings.json
+
+# The GUI's saved presets and last settings
+gui_settings.json

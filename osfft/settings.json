@@ -1,0 +1,66 @@
+{
+  "presets": [
+    {"name": "Publish on OS", "help": "You can post it :D",
+     "values": {"target_markers": 1250000}},
+    {"name": "Best quality", "help": "HOW IS THIS SO ACCURATE. Might be too many markers to publish.",
+     "values": {"target_markers": 0, "vol_tol_db": 0.5, "detune_tol": 2.5, "pan_tol": 0.04, "quiet_tol": 0.0002, "noise_tol": 2.0, "hit_focus": 1.0, "vol_smooth": 0}},
+    {"name": "Punchy", "help": "Go hits!",
+     "values": {"target_markers": 1250000, "hit_focus": 4.0, "envelope_windows": [512, 256, 128]}},
+    {"name": "Light", "help": "If you have a potato computer.",
+     "values": {"target_markers": 600000, "subticks": 1}},
+    {"name": "Sines only", "help": "Goodbye noise.",
+     "values": {"target_markers": 1250000, "use_noise": false}}
+  ],
+  "groups": [
+    {"name": "Size and speed", "open": true, "settings": [
+      {"key": "target_markers", "label": "Target markers", "type": "int", "min": 0, "max": 20000000, "help": "The converter lands close to this. 0 = no target. OS can't load published files over about 28 MB (roughly 1.4 million markers), even when saving works."},
+      {"key": "bpm", "label": "BPM", "type": "int", "min": 60, "max": 3000, "help": "Sets the tick speed, not the song's tempo. 900 BPM = 60 ticks a second."},
+      {"key": "subticks", "label": "Volume points per tick", "type": "int", "min": 1, "max": 12, "help": "More = tighter attacks. 1 = whole ticks only, like spl@."},
+      {"key": "workers", "label": "Jobs at once", "type": "int", "min": 1, "max": 4, "help": "Lower it if your PC runs out of memory. The result is the same."}]},
+    {"name": "Look in OS", "open": true, "settings": [
+      {"key": "sine_color", "label": "Sine color", "type": "color", "help": "Six-digit hex color."},
+      {"key": "noise_color", "label": "Noise color", "type": "color", "help": "Six-digit hex color."},
+      {"key": "gradients", "label": "Dark-to-light gradient", "type": "bool", "help": "Low voices are darker, high ones brighter."}]},
+    {"name": "Noise", "settings": [
+      {"key": "use_noise", "label": "Use noise voices", "type": "bool", "help": "For breath, consonants, cymbals and hiss."},
+      {"key": "noise_gain", "label": "Noise loudness", "type": "float", "min": 0, "max": 3, "help": "1 = all the noise that was measured. Lower = less hiss."},
+      {"key": "noise_takeover", "label": "Noise takeover", "type": "float", "min": 0, "max": 1, "help": "How much noisy sound the sines hand over to the noise voices."},
+      {"key": "noise_knee", "label": "Noise cutoff", "type": "float", "min": 0, "max": 1, "help": "Bands less noisy than this fade out. 0 = off."},
+      {"key": "noise_iterations", "label": "Noise solver rounds", "type": "int", "min": 1, "max": 2000, "help": "More = noise levels fitted a little better, but slower."}]},
+    {"name": "Attacks", "settings": [
+      {"key": "split_at_hits", "label": "Keep hits apart", "type": "bool", "help": "Stops a hit from leaking into the moment before it."},
+      {"key": "hit_strictness", "label": "Hit strictness", "type": "float", "min": 0, "max": 20, "help": "Higher = only clear hits count as hits."},
+      {"key": "hit_window_max", "label": "Longest window moved at hits", "type": "int", "min": 0, "max": 16384, "help": "In samples. Longer windows stay put, which keeps busy bass in tune."},
+      {"key": "hit_focus", "label": "Hit focus", "type": "float", "min": 1, "max": 10, "help": "Spends more markers on hits and fewer elsewhere. 1 = the same everywhere."},
+      {"key": "use_envelope", "label": "Sharpen timing", "type": "bool", "help": "Puts fast loudness changes back after the long windows blur them."},
+      {"key": "envelope_windows", "label": "Loudness windows", "type": "ints", "count": 3, "min": 32, "max": 2048, "help": "Samples for low, middle and high sounds. Shorter = sharper, but bass can wobble."}]},
+    {"name": "Finding pitches", "settings": [
+      {"key": "regions", "label": "Pitch windows", "type": "regions", "min": 128, "max": 32768, "help": "start Hz:window samples. Longer = pitches separate better but blur in time."},
+      {"key": "window", "label": "Window shape", "type": "choice", "options": ["Hann", "Hamming", "Bartlett", "Blackman", "Paulstretch", "None"], "help": "Hann is the safe choice."},
+      {"key": "peak_floor_db", "label": "Quietest pitch (dB)", "type": "float", "min": -140, "max": 0, "help": "Ignores pitches this far below the loudest. Lower = more detail, more markers."},
+      {"key": "treble_floor_db", "label": "Quietest treble (dB)", "type": "float", "min": -140, "max": 0, "help": "The same, above 6 kHz."},
+      {"key": "neighbour_db", "label": "Quietest neighbour (dB)", "type": "float", "min": -100, "max": 0, "help": "Ignores pitches this far below a louder one right next to them."}]},
+    {"name": "Voices and stereo", "settings": [
+      {"key": "max_jump_semitones", "label": "Largest pitch jump", "type": "float", "min": 0.05, "max": 12, "help": "In semitones per step. A bigger jump starts a new pitch."},
+      {"key": "max_gap", "label": "Gap to bridge", "type": "int", "min": 0, "max": 60, "help": "A pitch may vanish for this many volume points without restarting."},
+      {"key": "min_track_ticks", "label": "Shortest pitch (ticks)", "type": "float", "min": 0.1, "max": 60, "help": "Shorter blips are left out."},
+      {"key": "hold", "label": "Hold voices", "type": "float", "min": 1, "max": 50, "help": "When voices run out, a new pitch must be this many times louder to steal one. Higher = fewer chopped notes."},
+      {"key": "treble_bias", "label": "Treble priority", "type": "float", "min": 0, "max": 2, "help": "Helps quiet highs, like consonants, win a voice when all are busy."},
+      {"key": "sine_fill", "label": "Loudness correction", "type": "float", "min": 0, "max": 1, "help": "Pulls the sines towards the original's loudness."},
+      {"key": "width", "label": "Stereo width", "type": "float", "min": 0, "max": 1, "help": "Higher = wider. Lower = slightly truer tone in each ear."},
+      {"key": "split_below", "label": "Split ears below", "type": "float", "min": -1, "max": 1, "help": "Pitches whose ears match less than this get a left and a right voice."}]},
+    {"name": "Marker detail", "settings": [
+      {"key": "target_volume", "label": "Loudest volume", "type": "float", "min": 0.05, "max": 2, "help": "Marker volume of the loudest pitches. Too high can clip in OS."},
+      {"key": "vol_tol_db", "label": "Volume error (dB)", "type": "float", "min": 0.05, "max": 12, "help": "Higher = fewer markers. A marker target adjusts this further."},
+      {"key": "quiet_tol", "label": "Quiet volume error", "type": "float", "min": 0.00001, "max": 0.1, "help": "Volume error that is always fine, however quiet the sound."},
+      {"key": "detune_tol", "label": "Pitch error (cents)", "type": "float", "min": 0.1, "max": 50, "help": "100 cents = one semitone."},
+      {"key": "detune_cap", "label": "Largest pitch error (cents)", "type": "float", "min": 0.1, "max": 100, "help": "Pitch error never goes past this, whatever the marker target."},
+      {"key": "pan_tol", "label": "Pan error", "type": "float", "min": 0.001, "max": 1, "help": "On OS's -1 to 1 pan scale."},
+      {"key": "pan_cap", "label": "Largest pan error", "type": "float", "min": 0.001, "max": 1, "help": "Pan error never goes past this, whatever the marker target."},
+      {"key": "noise_tol", "label": "Noise error factor", "type": "float", "min": 0.1, "max": 30, "help": "Noise voices may be this many times less exact."},
+      {"key": "vol_smooth", "label": "Volume smoothing", "type": "int", "min": 0, "max": 60, "help": "Evens out small wiggles over this many points. Attacks stay sharp."},
+      {"key": "vol_fit", "label": "Fit volume lines", "type": "bool", "help": "Fits lines to the whole curve instead of single points."},
+      {"key": "drop_db", "label": "Drop covered pitches (dB)", "type": "float", "min": 0, "max": 100, "help": "Leaves out pitches this far below what covers them. 0 = keep all."},
+      {"key": "masking", "label": "Masking", "type": "float", "min": 0, "max": 1, "help": "Allows more error under louder sounds. It hurt the tone in tests, so 0 is best."}]}
+  ]
+}
