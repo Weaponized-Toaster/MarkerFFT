@@ -63,7 +63,7 @@ def render(data, sr=44100, seconds=None, workers=8):
     limit = n / sr * tps + 1
     pts = {i["id"]: {} for i in data["instruments"]}
     for m in data["markers"]:
-        if m["time"] <= limit:
+        if m["time"] <= limit and m["instrument"] in pts:
             pts[m["instrument"]].setdefault(m["setting"], []).append((m["time"], m["value"], m["blend"]))
     notes = {x["instrument"]: x for x in data["notes"]}
     song = data["meta"].get("volume", 1.0)

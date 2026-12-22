@@ -152,6 +152,7 @@ Run `python main.py` with **no arguments** to be asked for everything step by st
 | `--sine-color` | `FFFFFF` | Color of the sine notes in OS |
 | `--noise-color` | `FF3B30` | Color of the noise notes in OS |
 | `--no-gradient` | | Same color for every voice, instead of dark lows to bright highs |
+| `--no-fast-graphics` | | Don't turn on OS's Fast Graphics when the song starts |
 | `--preview WAV` | | Also render roughly what OS will play, and score it against the original |
 
 </details>
@@ -231,13 +232,14 @@ Every setting the GUI shows, with its default. The GUI, `osfft/config.py` and
 </details>
 
 <details>
-<summary><b>Look in OS</b> · 3 settings</summary>
+<summary><b>Look in OS</b> · 4 settings</summary>
 
 | Setting | Default | Range | What it does |
 |:--|:--|:--|:--|
 | **Sine color** | `#FFFFFF` | — | Six-digit hex color. |
 | **Noise color** | `#FF3B30` | — | Six-digit hex color. |
 | **Dark-to-light gradient** | on | on / off | Low voices are darker, high ones brighter. |
+| **Fast Graphics** | on | on / off | Turns on OS's simpler, less laggy look while the song plays. |
 
 </details>
 

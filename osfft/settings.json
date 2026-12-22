@@ -22,7 +22,8 @@
     {"name": "Look in OS", "open": true, "settings": [
       {"key": "sine_color", "label": "Sine color", "type": "color", "help": "Six-digit hex color."},
       {"key": "noise_color", "label": "Noise color", "type": "color", "help": "Six-digit hex color."},
-      {"key": "gradients", "label": "Dark-to-light gradient", "type": "bool", "help": "Low voices are darker, high ones brighter."}]},
+      {"key": "gradients", "label": "Dark-to-light gradient", "type": "bool", "help": "Low voices are darker, high ones brighter."},
+      {"key": "fast_graphics", "label": "Fast Graphics", "type": "bool", "help": "Turns on OS's simpler, less laggy look while the song plays."}]},
     {"name": "Noise", "settings": [
       {"key": "use_noise", "label": "Use noise voices", "type": "bool", "help": "For breath, consonants, cymbals and hiss."},
       {"key": "noise_gain", "label": "Noise loudness", "type": "float", "min": 0, "max": 3, "help": "1 = all the noise that was measured. Lower = less hiss."},

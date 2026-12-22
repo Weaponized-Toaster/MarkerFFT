@@ -95,6 +95,7 @@ def main():
     p.add_argument("--sine-color", default=d.sine_color)
     p.add_argument("--noise-color", default=d.noise_color)
     p.add_argument("--no-gradient", action="store_true")
+    p.add_argument("--no-fast-graphics", action="store_true", help="don't turn on OS's Fast Graphics")
     p.add_argument("--preview", metavar="WAV", help="also render what OS should sound like, and score it")
     p.add_argument("--job", help=argparse.SUPPRESS)       # used by the GUI
     a = p.parse_args()
@@ -103,7 +104,8 @@ def main():
         return run_job(a.job)
     cfg = Config(bpm=a.bpm, workers=a.workers, subticks=a.subticks, target_markers=a.target_markers, vol_tol_db=a.vol_tol,
                  detune_tol=a.detune_tol, noise_gain=a.noise_gain, loudness=a.loudness, use_noise=not a.no_noise, window=a.window,
-                 sine_color=a.sine_color, noise_color=a.noise_color, gradients=not a.no_gradient)
+                 sine_color=a.sine_color, noise_color=a.noise_color, gradients=not a.no_gradient,
+                 fast_graphics=not a.no_fast_graphics)
     path, out = (a.input, a.output or default_output(a.input)) if a.input else prompts(cfg)
 
     run(path, out, a.preview, cfg)

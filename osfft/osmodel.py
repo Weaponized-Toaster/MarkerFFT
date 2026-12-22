@@ -22,6 +22,7 @@ import numpy as np
 SYNTH_ID = 55               # "Synthesizer" instrument
 CLONE_STEP = 10000          # clone n has id n * 10000 + 55
 SET_VOLUME, SET_PAN, SET_DETUNE = 1, 2, 11
+SET_FAST_GRAPHICS = 9       # for the whole song, so its instrument is 0
 MAX_VOLUME = 2.0            # of a volume marker, in OS's editor
 MAX_NOTE_VOLUME = 5.0       # of a note, also in the editor
 MAX_SONG_VOLUME = 2.0

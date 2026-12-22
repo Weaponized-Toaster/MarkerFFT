@@ -68,3 +68,4 @@ class Config:
     sine_color: str = "FFFFFF"
     noise_color: str = "FF3B30"
     gradients: bool = True
+    fast_graphics: bool = True      # start with a marker that turns on OS's Fast Graphics

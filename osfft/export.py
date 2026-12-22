@@ -26,6 +26,8 @@ def build_song(source, markers, n_ticks, cfg, note_volume=1.0, song_volume=1.0):
     sine_rgb = parse_hex(cfg.sine_color, (255, 255, 255))
     noise_rgb = parse_hex(cfg.noise_color, (255, 59, 48))
     instruments, notes = [], []
+    if cfg.fast_graphics:           # less lag, and no volume line on every note
+        markers = [{"time": 0, "setting": om.SET_FAST_GRAPHICS, "instrument": 0, "value": 1.0, "blend": False}] + markers
     for bank, name in enumerate("AB"):
         for v in range(om.VOICES_PER_BANK):
             noise = v >= om.NUM_SINES
