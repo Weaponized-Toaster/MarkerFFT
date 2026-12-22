@@ -7,7 +7,8 @@ so if OS playback ever changes, this is the file to update.
   * Grid: 1 tick = a quarter of a beat, so ticks/sec = bpm / 60 * 4.
   * Note pitch is ROUNDED to a whole Hz (getFrequency), e.g. C2 = 65, not 65.41.
     Detune has to be measured from the rounded pitch.
-  * Every instrument is scaled by 0.1 and the mix is hard clipped at +-1.
+  * A voice's gain is 0.1 * its volume marker * its note's volume. The mix is multiplied
+    by the song volume and then hard clipped at +-1.
   * blend=True ramps linearly from the PREVIOUS MARKER to this one, no matter
     how long ago that previous marker was.
   * blend=False on volume is an instant step.
@@ -21,7 +22,9 @@ import numpy as np
 SYNTH_ID = 55               # "Synthesizer" instrument
 CLONE_STEP = 10000          # clone n has id n * 10000 + 55
 SET_VOLUME, SET_PAN, SET_DETUNE = 1, 2, 11
-MAX_VOLUME = 2.0
+MAX_VOLUME = 2.0            # of a volume marker, in OS's editor
+MAX_NOTE_VOLUME = 5.0       # of a note, also in the editor
+MAX_SONG_VOLUME = 2.0
 INSTRUMENT_GAIN = 0.1
 DETUNE_GLIDE_SEC = 0.010
 FIRST_NOTE_TYPE = 24        # NoteType number of C2

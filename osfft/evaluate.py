@@ -3,6 +3,7 @@ Score a rendered preview against the original song.
 
     python -m osfft.evaluate original.mp3 preview.wav
 
+  loudness       : how much louder than the original it is, in dB (0 = the same)
   spectral error : average dB difference over mel bands (lower is better)
   stereo error   : the same for the middle (L+R) and sides (L-R)
   attack match   : correlation of the two "how hard is it hitting now" curves (1 = perfect)
@@ -24,7 +25,8 @@ def score(ref, test):
     """ref and test are (2, samples) arrays at 44.1 kHz."""
     n = min(ref.shape[1], test.shape[1])
     ref, test = ref[:, :n], test[:, :n]
-    test = test * np.sqrt(np.mean(ref ** 2) / (np.mean(test ** 2) + 1e-20))
+    louder = np.sqrt((np.mean(test ** 2) + 1e-20) / (np.mean(ref ** 2) + 1e-20))
+    test = test / louder            # everything below is about the sound, not the volume
     err, corr, strength = {}, [], []
     for ch in range(2):
         for name, win, hop, bands in (("long", 4096, 1024, 96), ("short", 512, 128, 32)):
@@ -52,7 +54,7 @@ def score(ref, test):
         floor = _mel_db((ref[0] + ref[1]) / 2, 4096, 1024, 96).max() - 65 if k == 1 else floor
         a, b = np.maximum(a, floor), np.maximum(b, floor)
         stereo.append(np.abs(a - b)[np.maximum(a, b) > floor].mean() if np.any(np.maximum(a, b) > floor) else 0.0)
-    return {"stereo_err_dB": float(np.mean(stereo)), "spectral_err_dB": float(np.mean(err["long"])), "short_err_dB": float(np.mean(err["short"])),
+    return {"loudness_dB": float(20 * np.log10(louder)), "stereo_err_dB": float(np.mean(stereo)), "spectral_err_dB": float(np.mean(err["long"])), "short_err_dB": float(np.mean(err["short"])),
             "attack_match": float(np.mean(corr)), "attack_strength": float(np.mean(strength or [np.nan]))}
 
 

@@ -1,15 +1,15 @@
 {
   "presets": [
     {"name": "Publish on OS", "help": "You can post it :D",
-     "values": {"target_markers": 1250000}},
+     "values": {"target_markers": 1400000}},
     {"name": "Best quality", "help": "HOW IS THIS SO ACCURATE. Might be too many markers to publish.",
      "values": {"target_markers": 0, "vol_tol_db": 0.5, "detune_tol": 2.5, "pan_tol": 0.04, "quiet_tol": 0.0002, "noise_tol": 2.0, "hit_focus": 1.0, "vol_smooth": 0}},
     {"name": "Punchy", "help": "Go hits!",
-     "values": {"target_markers": 1250000, "hit_focus": 4.0, "envelope_windows": [512, 256, 128]}},
+     "values": {"target_markers": 1400000, "hit_focus": 4.0, "envelope_windows": [512, 256, 128]}},
     {"name": "Light", "help": "If you have a potato computer.",
      "values": {"target_markers": 600000, "subticks": 1}},
     {"name": "Sines only", "help": "Goodbye noise.",
-     "values": {"target_markers": 1250000, "use_noise": false}}
+     "values": {"target_markers": 1400000, "use_noise": false}}
   ],
   "groups": [
     {"name": "Size and speed", "open": true, "settings": [
@@ -17,6 +17,8 @@
       {"key": "bpm", "label": "BPM", "type": "int", "min": 60, "max": 3000, "help": "Sets the tick speed, not the song's tempo. 900 BPM = 60 ticks a second."},
       {"key": "subticks", "label": "Volume points per tick", "type": "int", "min": 1, "max": 12, "help": "More = tighter attacks. 1 = whole ticks only, like spl@."},
       {"key": "workers", "label": "Jobs at once", "type": "int", "min": 1, "max": 4, "help": "Lower it if your PC runs out of memory. The result is the same."}]},
+    {"name": "Loudness", "open": true, "settings": [
+      {"key": "loudness", "label": "Loudness", "type": "float", "min": 0.05, "max": 2, "help": "1 = as loud as the original song. 0.5 = half the volume. Above 1 may distort."}]},
     {"name": "Look in OS", "open": true, "settings": [
       {"key": "sine_color", "label": "Sine color", "type": "color", "help": "Six-digit hex color."},
       {"key": "noise_color", "label": "Noise color", "type": "color", "help": "Six-digit hex color."},
@@ -50,7 +52,7 @@
       {"key": "width", "label": "Stereo width", "type": "float", "min": 0, "max": 1, "help": "Higher = wider. Lower = slightly truer tone in each ear."},
       {"key": "split_below", "label": "Split ears below", "type": "float", "min": -1, "max": 1, "help": "Pitches whose ears match less than this get a left and a right voice."}]},
     {"name": "Marker detail", "settings": [
-      {"key": "target_volume", "label": "Loudest volume", "type": "float", "min": 0.05, "max": 2, "help": "Marker volume of the loudest pitches. Too high can clip in OS."},
+      {"key": "target_volume", "label": "Loudest volume", "type": "float", "min": 0.05, "max": 2, "help": "Marker volume of the loudest pitches. For how loud the song is, use Loudness."},
       {"key": "vol_tol_db", "label": "Volume error (dB)", "type": "float", "min": 0.05, "max": 12, "help": "Higher = fewer markers. A marker target adjusts this further."},
       {"key": "quiet_tol", "label": "Quiet volume error", "type": "float", "min": 0.00001, "max": 0.1, "help": "Volume error that is always fine, however quiet the sound."},
       {"key": "detune_tol", "label": "Pitch error (cents)", "type": "float", "min": 0.1, "max": 50, "help": "100 cents = one semitone."},

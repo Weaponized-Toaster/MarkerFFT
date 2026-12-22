@@ -44,8 +44,11 @@ class Config:
 
     noise_knee: float = 0.0         # bands less noisy than this (0..1) get faded out
 
+    # --- level.py ---
+    loudness: float = 1.0           # 1 = as loud as the original
+
     # --- markers.py ---
-    target_volume: float = 0.8      # marker volume of the loudest partials
+    target_volume: float = 0.8      # marker volume of the loudest partials; level.py sets the real loudness
     vol_tol_db: float = 1.5         # allowed volume error when thinning markers
     detune_tol: float = 5.0         # allowed pitch error in cents
     detune_cap: float = 30.0        # never allow more pitch error than this, whatever the marker target

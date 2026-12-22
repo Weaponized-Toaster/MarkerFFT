@@ -7,7 +7,7 @@ JavaScript. No protobuf library needed. To convert a JSON made earlier:
     python -m osfft.sequence song.json song.sequence
 
     Sequence            1 settings   2 notes[]   3 markers[]
-    SequenceSettings    1 bpm        3 instruments (map: 1 id, 2 settings)
+    SequenceSettings    1 bpm        3 instruments (map: 1 id, 2 settings)   4 one minus volume*
     InstrumentSettings  1 volume     10 reverb type   19 crusher depth
                         20 crusher level   17 color   14 synth
     Synth               1 type   2 volume envelope   3 filter envelope
@@ -64,6 +64,7 @@ def encode(song):
     settings = integer(1, song["meta"]["bpm"])
     for inst in song["instruments"]:
         settings += message(3, integer(1, inst["id"]) + message(2, _instrument(inst)))
+    settings += real(4, 1.0 - song["meta"].get("volume", 1.0))
     parts = [message(1, settings)]
     parts += [message(2, _note(n)) for n in song["notes"]]
     middles = {}                    # setting + instrument bytes repeat a lot

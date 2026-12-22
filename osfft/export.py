@@ -22,7 +22,7 @@ def voice_color(rgb, i, total, gradient):
     return (0xFF << 24) | (r << 16) | (g << 8) | b
 
 
-def build_song(source, markers, n_ticks, cfg):
+def build_song(source, markers, n_ticks, cfg, note_volume=1.0, song_volume=1.0):
     sine_rgb = parse_hex(cfg.sine_color, (255, 255, 255))
     noise_rgb = parse_hex(cfg.noise_color, (255, 59, 48))
     instruments, notes = [], []
@@ -37,8 +37,8 @@ def build_song(source, markers, n_ticks, cfg):
                                 "synthType": 4 if noise else 0, "filter": fc, "resonance": q,
                                 "filterType": 2 if noise else 0, "color": color})
             notes.append({"type": om.FIRST_NOTE_TYPE + v, "time": 0, "length": n_ticks,
-                          "instrument": iid, "volume": 1.0})
-    return {"meta": {"sourceFile": source, "bpm": cfg.bpm, "ticksPerBeat": 4, "totalTicks": n_ticks,
+                          "instrument": iid, "volume": note_volume})
+    return {"meta": {"sourceFile": source, "bpm": cfg.bpm, "ticksPerBeat": 4, "totalTicks": n_ticks, "volume": song_volume,
                      "numNotes": len(notes), "numMarkers": len(markers)},
             "instruments": instruments, "notes": notes, "markers": markers}
 

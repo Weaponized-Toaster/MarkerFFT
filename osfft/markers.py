@@ -223,17 +223,18 @@ def all_markers(voices, noise, scale, n_frames, cfg, loosen=1.0):
 
 
 def fit_marker_budget(voices, noise, scale, n_frames, cfg, log=print):
-    """Loosen or tighten the tolerances until we land near cfg.target_markers."""
+    """Loosen or tighten the tolerances until we land at or just under cfg.target_markers."""
     if not cfg.target_markers:
         return all_markers(voices, noise, scale, n_frames, cfg)
-    lo, hi, best = 0.25, 60.0, None
+    lo, hi, best, best_off = 0.25, 60.0, None, None
     for step in range(10):
         mid = (lo * hi) ** 0.5
         m = all_markers(voices, noise, scale, n_frames, cfg, mid)
         log(f"      pass {step + 1}: tolerance x{mid:.2f} -> {len(m):,} markers")
-        if best is None or abs(len(m) - cfg.target_markers) < abs(len(best) - cfg.target_markers):
-            best = m
-        if abs(len(m) - cfg.target_markers) < 0.03 * cfg.target_markers:
+        off = (len(m) > cfg.target_markers, abs(len(m) - cfg.target_markers))   # too many is worse than too few
+        if best is None or off < best_off:
+            best, best_off = m, off
+        if 0.97 * cfg.target_markers <= len(m) <= cfg.target_markers:
             break
         lo, hi = (mid, hi) if len(m) > cfg.target_markers else (lo, mid)
     return best

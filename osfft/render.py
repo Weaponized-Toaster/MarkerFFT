@@ -39,7 +39,7 @@ def automation(points, n, sr, tps, initial, glide=0.0):
 
 
 def _voice(job):
-    inst, note_type, pts, n, sr, tps, seed = job
+    inst, note_type, gain, pts, n, sr, tps, seed = job
     vol = automation(pts.get(om.SET_VOLUME, []), n, sr, tps, 1.0)
     if not np.any(vol):
         return None
@@ -52,7 +52,7 @@ def _voice(job):
         hz = om.note_hz(note_type) * np.exp2(cents.astype(np.float64) / 1200.0)
         sig = np.sin(2 * np.pi * np.cumsum(hz) / sr)
         sig[hz >= sr / 2] = 0
-    sig = sig * vol * om.INSTRUMENT_GAIN
+    sig = sig * vol * gain * om.INSTRUMENT_GAIN
     angle = (np.clip(pan, -1, 1) + 1) * np.pi / 4
     return np.stack([sig * np.cos(angle), sig * np.sin(angle)]).astype(np.float32)
 
@@ -65,8 +65,9 @@ def render(data, sr=44100, seconds=None, workers=8):
     for m in data["markers"]:
         if m["time"] <= limit:
             pts[m["instrument"]].setdefault(m["setting"], []).append((m["time"], m["value"], m["blend"]))
-    types = {x["instrument"]: x["type"] for x in data["notes"]}
-    jobs = [(i, types[i["id"]], pts[i["id"]], n, sr, tps, k) for k, i in enumerate(data["instruments"])]
+    notes = {x["instrument"]: x for x in data["notes"]}
+    song = data["meta"].get("volume", 1.0)
+    jobs = [(i, notes[i["id"]]["type"], notes[i["id"]]["volume"] * song, pts[i["id"]], n, sr, tps, k) for k, i in enumerate(data["instruments"])]
     out = np.zeros((2, n), np.float32)
     with ThreadPoolExecutor(workers) as ex:
         for y in ex.map(_voice, jobs):

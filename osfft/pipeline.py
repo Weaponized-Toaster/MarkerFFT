@@ -8,6 +8,7 @@ from .audio import load_stereo
 from .export import build_song
 from .markers import fit_marker_budget
 from .hits import find_hits
+from .level import match_level
 from .loudness import match_loudness
 from .noise import noise_volumes
 from .spectrum import find_peaks
@@ -40,7 +41,8 @@ def convert(y, cfg, source="", log=print):
     log("[2/3] Building markers...")
     markers = fit_marker_budget(voices, noise, scale, n_frames, cfg, log)
     log(f"      {len(markers):,} markers")
-    return build_song(source, markers, n_ticks, cfg)
+    note_volume, song_volume = match_level(y, markers, n_ticks, cfg, log)
+    return build_song(source, markers, n_ticks, cfg, note_volume, song_volume)
 
 
 def convert_file(path, cfg, log=print):

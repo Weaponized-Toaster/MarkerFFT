@@ -116,7 +116,7 @@ from it without any server. Keep it next to `main.py` and the `osfft` folder.
 
 | Preset | What it's for | What it changes |
 |:--|:--|:--|
-| 📤 **Publish on OS** | You can post it :D | Aims for 1,250,000 markers |
+| 📤 **Publish on OS** | You can post it :D | Aims for just under 1,400,000 markers |
 | 💎 **Best quality** | HOW IS THIS SO ACCURATE. Might be too many markers to publish. | No marker target, tight errors everywhere |
 | 🥁 **Punchy** | Go hits! | Spends more markers on hits, shorter loudness windows |
 | 🥔 **Light** | If you have a potato computer. | 600,000 markers, one volume point per tick |
@@ -141,10 +141,11 @@ Run `python main.py` with **no arguments** to be asked for everything step by st
 | `-o`, `--output` | `<song>_os_fft.sequence` | Output file, ending in `.sequence` or `.json` |
 | `--bpm` | `900` | Tick speed, not the song's tempo |
 | `--subticks` | `6` | Volume points per tick. `1` = whole ticks only |
-| `--target-markers` | `1250000` | Aim for this many markers. `0` = no target |
+| `--target-markers` | `1400000` | Land at or just under this many markers. `0` = no target |
 | `--vol-tol` | `1.5` | Volume error in dB |
 | `--detune-tol` | `5.0` | Pitch error in cents |
 | `--noise-gain` | `0.85` | Loudness of the noise voices |
+| `--loudness` | `1.0` | How loud the result is. `1` = as loud as the original |
 | `--no-noise` | | Sines only |
 | `--workers` | `4` | Jobs at once. Lower it if memory runs out |
 | `--window` | `Hann` | `Hann`, `Hamming`, `Bartlett`, `Blackman`, `Paulstretch` or `None` |
@@ -175,7 +176,7 @@ Run `python main.py` with **no arguments** to be asked for everything step by st
 | ⚠️ ~28 – 65 MB | Saves and gets an ID, but the published page is empty |
 | ❌ ~65 MB and up | The save itself fails |
 
-The GUI warns you when a finished file is over 28 MB, and the **Publish on OS** preset stays well
+The GUI warns you when a finished file is over 28 MB, and the **Publish on OS** preset stays
 under it.
 
 **Checklist**
@@ -197,8 +198,9 @@ BPM here sets the **tick speed**, not the song's tempo. A tick is a quarter of a
 Both publish fine.
 
 > [!NOTE]
-> Busy songs may trigger OS's **"too loud"** warning. It's a rough check that adds up every
-> voice's volume, not real clipping. If it really is too loud, turn your volume down. 🔉
+> The result is made **as loud as the original song**, so OS may well show its **"too loud"**
+> warning. It's a rough check that adds up every voice's volume, not real clipping. If it really
+> is too loud, turn your volume down, or lower the *Loudness* setting. 🔉
 
 ---
 
@@ -216,6 +218,15 @@ Every setting the GUI shows, with its default. The GUI, `osfft/config.py` and
 | **BPM** | `900` | 60 to 3000 | Sets the tick speed, not the song's tempo. 900 BPM = 60 ticks a second. |
 | **Volume points per tick** | `6` | 1 to 12 | More = tighter attacks. 1 = whole ticks only, like spl@. |
 | **Jobs at once** | `4` | 1 to 4 | Lower it if your PC runs out of memory. The result is the same. |
+
+</details>
+
+<details>
+<summary><b>Loudness</b> · 1 setting</summary>
+
+| Setting | Default | Range | What it does |
+|:--|:--|:--|:--|
+| **Loudness** | `1.0` | 0.05 to 2 | 1 = as loud as the original song. 0.5 = half the volume. Above 1 may distort. |
 
 </details>
 
@@ -291,7 +302,7 @@ Every setting the GUI shows, with its default. The GUI, `osfft/config.py` and
 
 | Setting | Default | Range | What it does |
 |:--|:--|:--|:--|
-| **Loudest volume** | `0.8` | 0.05 to 2 | Marker volume of the loudest pitches. Too high can clip in OS. |
+| **Loudest volume** | `0.8` | 0.05 to 2 | Marker volume of the loudest pitches. For how loud the song is, use Loudness. |
 | **Volume error (dB)** | `1.5` | 0.05 to 12 | Higher = fewer markers. A marker target adjusts this further. |
 | **Quiet volume error** | `0.0015` | 1e-05 to 0.1 | Volume error that is always fine, however quiet the sound. |
 | **Pitch error (cents)** | `5.0` | 0.1 to 50 | 100 cents = one semitone. |
@@ -319,9 +330,10 @@ flowchart LR
     T --> L[loudness.py<br/>match loudness band by band]
     L --> N[noise.py<br/>fill in with 32 noise voices]
     N --> M[markers.py<br/>thin curves into markers]
-    M --> S[sequence.py<br/>write .sequence]
+    M --> V[level.py<br/>match the original's volume]
+    V --> S[sequence.py<br/>write .sequence]
     S --> O[🎹 Online Sequencer]
-    M -. optional .-> R[render.py + evaluate.py<br/>preview & score]
+    V -. optional .-> R[render.py + evaluate.py<br/>preview & score]
 ```
 
 | Step | File | What happens |
@@ -333,7 +345,8 @@ flowchart LR
 | 5 | `osfft/loudness.py` | Matches the sines' loudness to the original, band by band. |
 | 6 | `osfft/noise.py` | Sets the noise voices to fill in what the sines can't. |
 | 7 | `osfft/markers.py` | Thins every curve into as few volume, pan and detune markers as possible, adjusting the allowed error until it lands near the marker target. |
-| 8 | `osfft/sequence.py` | Writes OS's protobuf `.sequence` format. |
+| 8 | `osfft/level.py` | Makes the whole song as loud as the original, using the note volumes and the song volume. |
+| 9 | `osfft/sequence.py` | Writes OS's protobuf `.sequence` format. |
 | — | `osfft/render.py`, `osfft/evaluate.py` | Preview and scoring. |
 | — | `osfft/config.py`, `osfft/settings.json` | Every setting with its default, and how the GUI shows them. |
 | — | `osfft/job.py`, `osfft/pick.ps1` | How the GUI runs a conversion and shows Windows' file pickers. |
@@ -382,7 +395,7 @@ Lower **Jobs at once** (`--workers`) to 1 or 2. The result is exactly the same, 
 <summary><b>OS says it's too loud.</b></summary>
 
 That warning just adds up every voice's volume; it isn't real clipping. If it actually sounds too
-loud, turn your volume down.
+loud, turn your volume down or lower the *Loudness* setting.
 
 </details>
 

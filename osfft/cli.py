@@ -9,8 +9,8 @@ from .sequence import write_sequence
 from .spectrum import WINDOWS
 
 
-# The biggest FFT songs known to publish have about 1.3 million markers; 3.5 million fails.
-PUBLISHABLE = 1_250_000
+# About 27 MB. OS saves files over about 28 MB but can't load them again.
+PUBLISHABLE = 1_400_000
 
 
 def ask(text, default, kind=str):
@@ -88,6 +88,7 @@ def main():
     p.add_argument("--vol-tol", type=float, default=d.vol_tol_db, help="volume tolerance in dB (default: %(default)s)")
     p.add_argument("--detune-tol", type=float, default=d.detune_tol, help="pitch tolerance in cents (default: %(default)s)")
     p.add_argument("--noise-gain", type=float, default=d.noise_gain, help="loudness of the noise voices (default: %(default)s)")
+    p.add_argument("--loudness", type=float, default=d.loudness, help="1 = as loud as the original (default: %(default)s)")
     p.add_argument("--no-noise", action="store_true", help="sines only")
     p.add_argument("--workers", type=int, default=d.workers, help="jobs at once; lower it if memory runs out (default: %(default)s)")
     p.add_argument("--window", default=d.window, choices=WINDOWS)
@@ -101,7 +102,7 @@ def main():
         from .job import run_job
         return run_job(a.job)
     cfg = Config(bpm=a.bpm, workers=a.workers, subticks=a.subticks, target_markers=a.target_markers, vol_tol_db=a.vol_tol,
-                 detune_tol=a.detune_tol, noise_gain=a.noise_gain, use_noise=not a.no_noise, window=a.window,
+                 detune_tol=a.detune_tol, noise_gain=a.noise_gain, loudness=a.loudness, use_noise=not a.no_noise, window=a.window,
                  sine_color=a.sine_color, noise_color=a.noise_color, gradients=not a.no_gradient)
     path, out = (a.input, a.output or default_output(a.input)) if a.input else prompts(cfg)
 
