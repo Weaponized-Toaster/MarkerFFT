@@ -503,6 +503,7 @@ window.onbeforeunload = function () { if (running) return 'A conversion is still
   buildGroups();
   var l = saved.last, start = spec.presets.concat(saved.presets).filter(function (p) { return l && p.name === l.preset; })[0] || spec.presets[0];
   usePreset(start);
+  if (l && l.preset === 'Light' && !('glide' in l.values)) l.values = {};      // Light was rebuilt: drop its old values
   if (l) { values = mix(values, l.values); for (var k in byKey) byKey[k].load(); paintPresets(); el('preview').checked = l.preview !== false; }
   checkPython();
 })();

@@ -28,6 +28,7 @@ class Config:
     use_envelope: bool = True       # put sharp timing back into the long windows
 
     # --- tracking.py: joining pitches into voices ---
+    sine_voices: int = 112          # OS works for every voice all the time, so fewer = less lag
     max_jump_semitones: float = 1.0
     max_gap: int = 8                # a pitch may go missing for this many frames
     min_track_ticks: float = 2.0      # shorter blips are left to the noise voices
@@ -38,6 +39,7 @@ class Config:
 
     # --- noise.py ---
     use_noise: bool = True
+    wide_noise: bool = True         # two noise voices per band; one is lighter but less wide
     sine_fill: float = 1.0          # 0..1, correct sine loudness towards the original's
     noise_takeover: float = 0.0     # 0..1, how much noisy sound the sines hand to the noise
     noise_gain: float = 0.85        # 1 = all the noise we measure; lower = less hiss
@@ -54,6 +56,7 @@ class Config:
     detune_cap: float = 30.0        # never allow more pitch error than this, whatever the marker target
     pan_tol: float = 0.1            # allowed pan error (-1..1 scale)
     pan_cap: float = 0.07           # never allow more pan error than this
+    glide: bool = True              # slide pitch and pan; jumping instead is much less work for OS
     vol_fit: bool = True            # fit volume lines to the whole curve, not to single points
     hit_focus: float = 2.5          # more exact at hits, less exact elsewhere (1 = same everywhere)
     vol_smooth: int = 5             # even out volume wiggles over this many points, not at attacks

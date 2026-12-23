@@ -21,7 +21,7 @@ def analyse(y, cfg, n_frames):
     hits = find_hits(y, cfg.sr, cfg.hit_strictness) if cfg.split_at_hits else None
     partials = place_in_stereo(build_partials(find_peaks(y, cfg, fps, n_frames, hits), cfg), cfg)
     partials = limit_polyphony(partials, n_frames, cfg)
-    voices = assign_voices(partials, [om.clone_hz(c) for c in om.SINE_CLONES], cfg.subticks)
+    voices = assign_voices(partials, [om.clone_hz(c) for c in om.SINE_CLONES[:cfg.sine_voices]], cfg.subticks)
     if cfg.sine_fill:
         match_loudness(y, voices, cfg, fps, n_frames)
     noise = noise_volumes(y, voices, cfg, fps, n_frames, hits) if cfg.use_noise else None

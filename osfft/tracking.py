@@ -110,8 +110,9 @@ def loudness_weight(freq, bias):
     return np.clip(np.asarray(freq) / 1000.0, 0.1, 6.0) ** bias
 
 
-def limit_polyphony(partials, n_ticks, cfg, voices=len(om.SINE_CLONES)):
-    """Keep the most audible partials so that no tick needs more than `voices`."""
+def limit_polyphony(partials, n_ticks, cfg):
+    """Keep the most audible partials so that no tick needs more than cfg.sine_voices."""
+    voices = cfg.sine_voices
     cols = len(partials)
     if not cols:
         return []

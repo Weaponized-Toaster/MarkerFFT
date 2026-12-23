@@ -7,7 +7,7 @@
     {"name": "Punchy", "help": "Go hits!",
      "values": {"target_markers": 1400000, "hit_focus": 4.0, "envelope_windows": [512, 256, 128]}},
     {"name": "Light", "help": "If you have a potato computer.",
-     "values": {"target_markers": 600000, "subticks": 1}},
+     "values": {"target_markers": 900000, "sine_voices": 72, "wide_noise": false, "glide": false}},
     {"name": "Sines only", "help": "Goodbye noise.",
      "values": {"target_markers": 1400000, "use_noise": false}}
   ],
@@ -17,6 +17,10 @@
       {"key": "bpm", "label": "BPM", "type": "int", "min": 60, "max": 3000, "help": "Sets the tick speed, not the song's tempo. 900 BPM = 60 ticks a second."},
       {"key": "subticks", "label": "Volume points per tick", "type": "int", "min": 1, "max": 12, "help": "More = tighter attacks. 1 = whole ticks only, like spl@."},
       {"key": "workers", "label": "Jobs at once", "type": "int", "min": 1, "max": 4, "help": "Lower it if your PC runs out of memory. The result is the same."}]},
+    {"name": "Less lag in OS", "open": true, "settings": [
+      {"key": "sine_voices", "label": "Sine voices", "type": "int", "min": 8, "max": 112, "help": "Fewer = less lag while playing, but busy songs lose detail. This matters far more than the marker count."},
+      {"key": "wide_noise", "label": "Wide noise", "type": "bool", "help": "Two noise voices per band for real stereo. Off = 16 voices fewer, so less lag."},
+      {"key": "glide", "label": "Glide pitch and pan", "type": "bool", "help": "Off = they jump in tiny steps instead. Less lag, and hard to hear."}]},
     {"name": "Loudness", "open": true, "settings": [
       {"key": "loudness", "label": "Loudness", "type": "float", "min": 0.05, "max": 2, "help": "1 = as loud as the original song. 0.5 = half the volume. Above 1 may distort."}]},
     {"name": "Look in OS", "open": true, "settings": [

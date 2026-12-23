@@ -28,8 +28,11 @@ def build_song(source, markers, n_ticks, cfg, note_volume=1.0, song_volume=1.0):
     instruments, notes = [], []
     if cfg.fast_graphics:           # less lag, and no volume line on every note
         markers = [{"time": 0, "setting": om.SET_FAST_GRAPHICS, "instrument": 0, "value": 1.0, "blend": False}] + markers
+    used = set(om.used_clones(cfg))
     for bank, name in enumerate("AB"):
         for v in range(om.VOICES_PER_BANK):
+            if bank * om.VOICES_PER_BANK + v not in used:
+                continue
             noise = v >= om.NUM_SINES
             iid = om.instrument_id(bank * om.VOICES_PER_BANK + v)
             fc, q = om.NOISE_BANDS[v - om.NUM_SINES] if noise else (20000.0, 0.0)

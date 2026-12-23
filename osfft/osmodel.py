@@ -40,6 +40,13 @@ BANKS = 2                   # two full sets of 72 = 144 instruments
 SINE_CLONES = [b * VOICES_PER_BANK + v for b in range(BANKS) for v in range(NUM_SINES)]
 NOISE_CLONES = [[b * VOICES_PER_BANK + NUM_SINES + j for b in range(BANKS)] for j in range(NUM_NOISE)]
 
+
+def used_clones(cfg):
+    """The clones a song gets. Even a silent one makes OS work, so leave out what isn't needed."""
+    noise = [c for pair in NOISE_CLONES for c in pair[:2 if cfg.wide_noise else 1]] if cfg.use_noise else []
+    return sorted(SINE_CLONES[:cfg.sine_voices] + noise)
+
+
 # (centre Hz, Q) of the 16 noise clones, from spl@'s "undertale the musical v2"
 NOISE_BANDS = [
     (445.72015380859375, 4.213551044464111),

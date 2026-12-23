@@ -92,8 +92,9 @@ function widen(angle, w, ws, n, width) {
   }
 }
 
-/** Keep the most audible partials so that no frame needs more than 112 voices. */
-export function limitPolyphony(partials, nFrames, cfg, voices = SINE_CLONES.length) {
+/** Keep the most audible partials so that no frame needs more than cfg.sine_voices. */
+export function limitPolyphony(partials, nFrames, cfg) {
+  const voices = cfg.sine_voices;
   const starts = partials.map((_, i) => i).sort((a, b) => partials[a].start - partials[b].start || a - b);
   const score = partials.map(p => {
     const s = new Float32Array(p.freq.length);
@@ -135,8 +136,8 @@ export function limitPolyphony(partials, nFrames, cfg, voices = SINE_CLONES.leng
 /** Last whole tick at which a partial starting at frame `start` is still silent. */
 export const retuneFrame = (start, sub) => Math.floor((start - 1) / sub) * sub;
 
-export function assignVoices(partials, sub) {
-  const n = SINE_CLONES.length, voices = SINE_CLONES.map(() => []), ends = new Int32Array(n).fill(-1e6), last = Float64Array.from(SINE_CLONES, c => Math.log2(cloneHz(c)));
+export function assignVoices(partials, sub, n) {
+  const clones = SINE_CLONES.slice(0, n), voices = clones.map(() => []), ends = new Int32Array(n).fill(-1e6), last = Float64Array.from(clones, c => Math.log2(cloneHz(c)));
   const loud = new Map(partials.map(p => { let m = 0; for (const a of p.amp) if (a > m) m = a; return [p, m]; }));
   for (const p of partials.slice().sort((a, b) => a.start - b.start || loud.get(b) - loud.get(a))) {
     const retune = retuneFrame(p.start, sub), f = Math.log2(p.freq[0]);

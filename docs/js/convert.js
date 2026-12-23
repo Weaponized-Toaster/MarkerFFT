@@ -6,7 +6,7 @@ import { assignVoices, buildPartials, limitPolyphony, placeInStereo } from './tr
 import { slices } from './noise.js';
 import { cover, importance } from './markers.js';
 import { encode, matchLevel, sortMarkers } from './sequence.js';
-import { NUM_NOISE, SET_DETUNE, SET_PAN, SET_VOLUME, UNITS, ticksPerSecond } from './osmodel.js';
+import { NUM_NOISE, SET_DETUNE, SET_PAN, SET_VOLUME, UNITS, ticksPerSecond, usedUnits } from './osmodel.js';
 
 /**
  * audio: [left, right] Float32Arrays at 44.1 kHz. tell(step, share done) reports progress; steps are 0, 1 and 2.
@@ -66,7 +66,7 @@ export async function convert(audio, cfg, pool, tell = () => {}, debug = null) {
   let partials = buildPartials(gather(found, nFrames), cfg);
   if (debug) debug.partials = partials.length;
   partials = limitPolyphony(placeInStereo(partials, cfg), nFrames, cfg);
-  const voices = assignVoices(partials, cfg.subticks);
+  const voices = assignVoices(partials, cfg.subticks, cfg.sine_voices);
   if (debug) { debug.hits = hits; debug.placed = voices.reduce((n, v) => n + v.length, 0); }
 
   // --- loudness of the sines, band by band ---
@@ -93,9 +93,9 @@ export async function convert(audio, cfg, pool, tell = () => {}, debug = null) {
   const scale = cfg.target_volume / Math.max(percentile(loudest, 99.5), 1e-6);
   const ease = cfg.hit_focus !== 1 ? importance(voices, nFrames, cfg) : null, covered = cfg.masking || cfg.drop_db ? cover(voices, scale, nFrames, cfg) : null;
   await Promise.all(pool.threads.map((_, w) => pool.on(w, 'markerSetup', { cfg, scale, nFrames, ease, covered,
-    units: UNITS.map((u, unit) => ({ unit, band: u.band, gen: u.gen })).filter(u => u.unit % pool.size === w).map(({ unit, band, gen }) => band < 0
+    units: usedUnits(cfg).filter((_, i) => i % pool.size === w).map(unit => ({ unit, ...UNITS[unit] })).map(({ unit, band, gen }) => band < 0
       ? { unit, partials: voices[unit].map(p => ({ start: p.start, freq: p.freq.slice(), amp: p.amp.slice(), angle: p.angle.slice() })) }
-      : { unit, noise: noise && { gain: column(noise.gain, band * 2 + gen), pan: column(noise.pan, band * 2 + gen) } }) })));
+      : { unit, noise: { gain: column(noise.gain, band * 2 + gen), pan: column(noise.pan, band * 2 + gen) } }) })));
   const pass = async (loosen, send = false) => {
     const r = await Promise.all(pool.threads.map((_, w) => pool.on(w, 'markerPass', { loosen, send })));
     return { count: r.reduce((n, x) => n + x.count, 0), units: r.flatMap(x => x.units).sort((a, b) => a.unit - b.unit) };
@@ -147,6 +147,7 @@ export async function convert(audio, cfg, pool, tell = () => {}, debug = null) {
     for (let i = 0; i < nFrames * NUM_NOISE; i++) {
       const a = 0.5 * Math.asin(clip(lr[i] / Math.sqrt(Math.max(ll[i], 1e-12) * Math.max(rr[i], 1e-12)), 0, 1)), c = Math.cos(a), s = Math.sin(a);
       const l = Math.sqrt(power[0][i]), r = Math.sqrt(power[1][i]), sl = Math.sqrt(slow[0][i]) + 1e-9, sR = Math.sqrt(slow[1][i]) + 1e-9;
+      if (!cfg.wide_noise) { gain[2 * i] = cfg.noise_gain * Math.hypot(l, r); pan[2 * i] = Math.atan2(sR, sl) * 4 / Math.PI - 1; continue; }
       gain[2 * i] = cfg.noise_gain * Math.hypot(l * c, r * s); pan[2 * i] = Math.atan2(sR * s, sl * c) * 4 / Math.PI - 1;
       gain[2 * i + 1] = cfg.noise_gain * Math.hypot(l * s, r * c); pan[2 * i + 1] = Math.atan2(sR * c, sl * s) * 4 / Math.PI - 1;
     }

@@ -242,7 +242,7 @@ buildGroups();
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.presets)) saved = s; } catch { /* start fresh */ }
 const last = saved.last, first = spec.presets.concat(saved.presets).find(p => last && p.name === last.preset) || spec.presets[0];
 usePreset(first);
-if (last && last.values) {
+if (last && last.values && !(last.preset === 'Light' && !('glide' in last.values))) {      // Light was rebuilt: drop its old values
   for (const k in byKey) if (k in last.values && fits(byKey[k].s, last.values[k])) values[k] = copy(last.values[k]);
   for (const k in byKey) byKey[k].load();
   paintPresets(); ready(); keep();

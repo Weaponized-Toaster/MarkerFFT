@@ -106,7 +106,7 @@ def _ear_sync(y, cfg, centres, fps):
 def noise_volumes(y, voices, cfg, fps, n_frames, hits=None):
     """
     Return (gain, pan), each [frame, band, generator]. Every band has two independent
-    generators. Both centred gives identical ears, hard left + right gives unrelated
+    generators, or a single one without cfg.wide_noise. Both centred gives identical ears, hard left + right gives unrelated
     ears, and anything between recreates the original's width.
     """
     sr = cfg.sr
@@ -130,7 +130,7 @@ def noise_volumes(y, voices, cfg, fps, n_frames, hits=None):
     n = max(3, round(0.12 * fps))
     sl, sr_ = (np.sqrt(np.maximum(uniform_filter1d(x ** 2, n, axis=0, mode="nearest"), 0)) + 1e-9 for x in (left, right))
     gain, pan = [], []
-    for toward_l, toward_r in ((np.cos(a), np.sin(a)), (np.sin(a), np.cos(a))):
+    for toward_l, toward_r in ((np.cos(a), np.sin(a)), (np.sin(a), np.cos(a))) if cfg.wide_noise else ((1.0, 1.0),):
         gain.append(np.hypot(left * toward_l, right * toward_r))
         pan.append(om.pan_value(sl * toward_l, sr_ * toward_r))     # width changes slowly
     return cfg.noise_gain * np.stack(gain, 2), np.stack(pan, 2)

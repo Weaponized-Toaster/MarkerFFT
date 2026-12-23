@@ -23,6 +23,16 @@ function corners(v, tol) {
   return keep;
 }
 
+/** Calls put(index, value) so that jumping to each value stays within tol[i] of every v[i]. */
+function steps(v, tol, put) {
+  let a = 0, lo = -Infinity, hi = Infinity;
+  for (let i = 0; i < v.length; i++) {
+    if (Math.max(lo, v[i] - tol[i]) > Math.min(hi, v[i] + tol[i])) { put(a, (lo + hi) / 2); a = i; lo = -Infinity; hi = Infinity; }
+    lo = Math.max(lo, v[i] - tol[i]); hi = Math.min(hi, v[i] + tol[i]);
+  }
+  put(a, (lo + hi) / 2);
+}
+
 /** Best heights for the corners, so the lines follow all of v. Silence stays silent. */
 function fitLine(v, tol, quiet, idx) {
   const n = idx.length, d = new Float64Array(n), e = new Float64Array(n), r = new Float64Array(n), out = new Float64Array(n);
@@ -116,9 +126,11 @@ function pitchAndPan(out, s, a, cents, pan, lastEnd, lastPan, sub, loosen, cfg) 
       continue;
     }
     const c = ticks.map(t => x[t - s]), allowed = ticks.map(t => tol * Math.min(Math.max(max / Math.max(a[t - s], 1e-12), 1), 4));
-    out.push(step, setting, x[0], 0);
-    for (const i of corners(c, allowed)) out.push(ticks[i], setting, c[i], 1);
-    if (isPan) lastPan = c[c.length - 1];
+    if (cfg.glide) {
+      out.push(step, setting, x[0], 0);
+      for (const i of corners(c, allowed)) out.push(ticks[i], setting, c[i], 1);
+    } else steps(c, allowed, (i, y) => out.push(i ? ticks[i] : step, setting, y, 0));
+    if (isPan) lastPan = out[out.length - 2];
   }
   return lastPan;
 }
@@ -150,9 +162,11 @@ function sineMarkers(partials, baseHz, st, loosen) {
 
 function noiseMarkers(noise, st, loosen) {
   const { cfg, scale, nFrames } = st, sub = cfg.subticks, vol = new Float64Array(nFrames + 1), x = [], out = [];
-  for (let t = 1; t < nFrames; t++) if (noise) { const v = Math.min(noise.gain[t] * scale, MAX_VOLUME); vol[t] = v < cfg.quiet_tol ? 0 : v; }
-  for (let t = 0; t < nFrames; t += sub) x.push(noise ? noise.pan[t] : 0);
-  for (const i of corners(x, new Float64Array(x.length).fill(Math.min(2 * cfg.pan_tol * loosen, 0.3)))) out.push(i * sub, SET_PAN, x[i], i > 0 ? 1 : 0);
+  for (let t = 1; t < nFrames; t++) { const v = Math.min(noise.gain[t] * scale, MAX_VOLUME); vol[t] = v < cfg.quiet_tol ? 0 : v; }
+  for (let t = 0; t < nFrames; t += sub) x.push(noise.pan[t]);
+  const tol = new Float64Array(x.length).fill(Math.min(2 * cfg.pan_tol * loosen, 0.3));
+  if (cfg.glide) for (const i of corners(x, tol)) out.push(i * sub, SET_PAN, x[i], i > 0 ? 1 : 0);
+  else steps(x, tol, (i, y) => out.push(i * sub, SET_PAN, y, 0));
   volumeMarkers(out, vol, null, cfg, loosen * cfg.noise_tol, null);
   return out;
 }

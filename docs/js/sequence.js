@@ -65,8 +65,9 @@ function color(hex, i, total, gradient) {
 
 export function encode(m, nTicks, cfg, level) {
   const w = new Writer(m.n * 24 + 65536), settings = new Writer(32768), empty = new Writer(0);
+  const clones = om.usedUnits(cfg).map(u => om.UNITS[u].clone).sort((a, b) => a - b);
   settings.integer(1, cfg.bpm);
-  for (let c = 0; c < om.VOICES_PER_BANK * om.BANKS; c++) {
+  for (const c of clones) {
     const v = c % om.VOICES_PER_BANK, noise = v >= om.NUM_SINES, [fc, q] = noise ? om.NOISE_BANDS[v - om.NUM_SINES] : [20000, 0];
     const synth = new Writer(64).integer(1, noise ? 4 : 0).message(2, empty).message(3, empty).real(4, fc).real(5, q).integer(6, noise ? 2 : 0);
     const paint = noise ? color(cfg.noise_color, v - om.NUM_SINES, om.NUM_NOISE, cfg.gradients) : color(cfg.sine_color, v, om.NUM_SINES, cfg.gradients);
@@ -76,7 +77,7 @@ export function encode(m, nTicks, cfg, level) {
   }
   settings.real(4, 1 - level.song);
   w.message(1, settings);
-  for (let c = 0; c < om.VOICES_PER_BANK * om.BANKS; c++) {
+  for (const c of clones) {
     w.message(2, new Writer(64).integer(1, om.FIRST_NOTE_TYPE + c % om.VOICES_PER_BANK).real(3, nTicks).integer(4, om.instrumentId(c)).real(5, level.note));
   }
   if (cfg.fast_graphics) w.message(3, new Writer(32).integer(2, om.SET_FAST_GRAPHICS).real(4, 1));

@@ -42,6 +42,20 @@ def corners(v, tol):
     return np.array(keep)
 
 
+@njit(cache=True)
+def steps(v, tol):
+    """(index, value) pairs so that jumping to each value stays within tol[i] of every v[i]."""
+    out = []
+    a, lo, hi = 0, -np.inf, np.inf
+    for i in range(len(v)):
+        if max(lo, v[i] - tol[i]) > min(hi, v[i] + tol[i]):
+            out.append((a, (lo + hi) / 2))
+            a, lo, hi = i, -np.inf, np.inf
+        lo, hi = max(lo, v[i] - tol[i]), min(hi, v[i] + tol[i])
+    out.append((a, (lo + hi) / 2))
+    return out
+
+
 def importance(voices, n_frames, cfg):
     """Allowed error per frame, as a factor: small around hits, larger where little changes."""
     edges = band_edges(cfg.sr)
@@ -175,11 +189,14 @@ def pitch_and_pan(s, a, cents, pan, last_end, last_pan, sub, loosen, cfg):
                 last_pan = mean
             out.append((step, setting, mean, False))
             continue
-        c = x[ticks - s]
-        out.append((step, setting, x[0], False))
-        out += [(ticks[i], setting, c[i], True) for i in corners(c, tol * quiet[ticks - s])]
+        c, allowed = x[ticks - s], tol * quiet[ticks - s]
+        if cfg.glide:
+            out.append((step, setting, x[0], False))
+            out += [(ticks[i], setting, c[i], True) for i in corners(c, allowed)]
+        else:
+            out += [(ticks[i] if i else step, setting, y, False) for i, y in steps(c, allowed)]
         if is_pan:
-            last_pan = c[-1]
+            last_pan = out[-1][2]
     return out, last_pan
 
 
@@ -205,16 +222,15 @@ def all_markers(voices, noise, scale, n_frames, cfg, loosen=1.0):
     covered = cover(voices, scale, n_frames, cfg) if cfg.masking or cfg.drop_db else None
     for clone, partials in zip(om.SINE_CLONES, voices):
         add(clone, voice_markers(partials, om.clone_hz(clone), scale, n_frames, cfg, loosen, covered, ease))
-    for j, pair in enumerate(om.NOISE_CLONES):
-        for k, clone in enumerate(pair):
-            vol, pan = np.zeros(n_frames + 1), np.zeros(n_frames)
-            if noise is not None:
-                vol[1:n_frames] = np.minimum(noise[0][1:, j, k] * scale, om.MAX_VOLUME)
-                vol[vol < cfg.quiet_tol] = 0.0
-                pan = noise[1][:, j, k]
-            x = pan[::cfg.subticks]
-            idx = corners(x, np.full(len(x), min(2 * cfg.pan_tol * loosen, 0.3)))
-            add(clone, [(i * cfg.subticks, om.SET_PAN, x[i], i > 0) for i in idx])
+    for j, pair in enumerate(om.NOISE_CLONES if noise is not None else []):
+        for k in range(noise[0].shape[2]):
+            clone, vol = pair[k], np.zeros(n_frames + 1)
+            vol[1:n_frames] = np.minimum(noise[0][1:, j, k] * scale, om.MAX_VOLUME)
+            vol[vol < cfg.quiet_tol] = 0.0
+            x = noise[1][::cfg.subticks, j, k]
+            tol = np.full(len(x), min(2 * cfg.pan_tol * loosen, 0.3))
+            moves = [(i, x[i], i > 0) for i in corners(x, tol)] if cfg.glide else [(i, y, False) for i, y in steps(x, tol)]
+            add(clone, [(i * cfg.subticks, om.SET_PAN, y, b) for i, y, b in moves])
             add(clone, volume_markers(vol, cfg, loosen * cfg.noise_tol))
     out.sort(key=lambda m: m[0])
     sub = cfg.subticks

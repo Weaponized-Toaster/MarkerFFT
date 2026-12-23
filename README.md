@@ -43,6 +43,10 @@ It listens to your song, works out which pitches are sounding at every moment, a
 Every voice is one long note. Hundreds of thousands of volume, pan and detune markers bend those
 144 notes into the song.
 
+> [!TIP]
+> **Laggy in OS?** The number of voices matters far more than the number of markers, because your
+> computer has to work out every voice all the time. The **Light** style uses fewer of them.
+
 > [!NOTE]
 > The output is a real OS `.sequence` file (OS's own protobuf format), so you can open it in the
 > editor, play it, and publish it like any other sequence.
@@ -132,7 +136,7 @@ The window calls these *styles*.
 | 📤 **Publish on OS** | You can post it :D | Aims for just under 1,400,000 markers |
 | 💎 **Best quality** | HOW IS THIS SO ACCURATE. Might be too many markers to publish. | No marker target, tight errors everywhere |
 | 🥁 **Punchy** | Go hits! | Spends more markers on hits, shorter loudness windows |
-| 🥔 **Light** | If you have a potato computer. | 600,000 markers, one volume point per tick |
+| 🥔 **Light** | If you have a potato computer. | 88 voices instead of 144, and pitch and pan jump in tiny steps instead of gliding. Less than half the work for your computer while it plays |
 | 〰️ **Sines only** | Goodbye noise. | Turns the 32 noise voices off |
 
 ---
@@ -232,6 +236,17 @@ Every setting the GUI shows, with its default. The GUI, `osfft/config.py` and
 | **BPM** | `900` | 60 to 3000 | Sets the tick speed, not the song's tempo. 900 BPM = 60 ticks a second. |
 | **Volume points per tick** | `6` | 1 to 12 | More = tighter attacks. 1 = whole ticks only, like spl@. |
 | **Jobs at once** | `4` | 1 to 4 | Lower it if your PC runs out of memory. The result is the same. |
+
+</details>
+
+<details>
+<summary><b>Less lag in OS</b> · 3 settings</summary>
+
+| Setting | Default | Range | What it does |
+|:--|:--|:--|:--|
+| **Sine voices** | `112` | 8 to 112 | Fewer = less lag while playing, but busy songs lose detail. This matters far more than the marker count. |
+| **Wide noise** | on | on / off | Two noise voices per band for real stereo. Off = 16 voices fewer, so less lag. |
+| **Glide pitch and pan** | on | on / off | Off = they jump in tiny steps instead. Less lag, and hard to hear. |
 
 </details>
 

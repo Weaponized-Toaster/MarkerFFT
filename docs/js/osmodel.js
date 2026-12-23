@@ -21,6 +21,9 @@ for (let b = 0; b < BANKS; b++) for (let v = 0; v < NUM_SINES; v++) SINE_CLONES.
 for (const c of SINE_CLONES) UNITS.push({ clone: c, band: -1, gen: 0 });
 for (let j = 0; j < NUM_NOISE; j++) for (let b = 0; b < BANKS; b++) UNITS.push({ clone: b * VOICES_PER_BANK + NUM_SINES + j, band: j, gen: b });
 
+/** The units a song gets. Even a silent one makes OS work, so leave out what isn't needed. */
+export const usedUnits = cfg => UNITS.map((_, i) => i).filter(i => UNITS[i].band < 0 ? i < cfg.sine_voices : cfg.use_noise && (cfg.wide_noise || !UNITS[i].gen));
+
 export const ticksPerSecond = bpm => bpm / 60 * 4;
 export const instrumentId = clone => clone * CLONE_STEP + SYNTH_ID;
 export const noteHz = type => Math.floor(440 * 2 ** ((type - FIRST_NOTE_TYPE - 33) / 12) + 0.5);
