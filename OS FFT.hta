@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>OS FFT</title>
+<title>MarkerFFT</title>
 <hta:application id="app" applicationname="OS FFT" border="thick" singleinstance="yes" scroll="no" contextmenu="yes" selection="yes" />
 <!--
   Double-click this file to open it. It is a normal HTML page, but Windows lets .hta
@@ -15,16 +15,17 @@
 html, body { margin: 0; height: 100%; scrollbar-face-color: #46484f; scrollbar-track-color: #17181b; scrollbar-arrow-color: #a9aab0; scrollbar-shadow-color: #46484f; scrollbar-highlight-color: #46484f; scrollbar-3dlight-color: #17181b; scrollbar-darkshadow-color: #17181b; }
 body { background: #17181b; color: #e9e9ea; font: 14px/1.45 "Segoe UI", sans-serif; overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
-#page { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; }
-#main { flex: 1 1 0%; display: flex; min-height: 0; }
-#left { flex: 0 0 340px; padding: 22px; overflow-y: auto; background: #1e1f23; }
-#right { flex: 1 1 0%; padding: 22px 26px; overflow-y: auto; }
-h1 { font-size: 21px; font-weight: 600; margin: 0 0 18px; }
-h2 { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+#page { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; }
+#col { max-width: 740px; margin: 0 auto; padding: 26px 28px 40px; }
+h1 { font-size: 26px; font-weight: 600; margin: 0; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+h2 span { color: #ff8178; margin-right: 8px; }
+h3 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+.step { margin-top: 26px; }
 label.top { display: block; margin: 12px 0 4px; font-weight: 600; }
-.help { color: #a9aab0; font-size: 12.5px; }
-.row { display: flex; }
-.row input { flex: 1 1 0%; min-width: 0; }
+.help { color: #a9aab0; font-size: 13px; }
+.row { display: flex; align-items: center; }
+.row input[type=text] { flex: 1 1 0%; min-width: 0; }
 .row button { margin-left: 6px; }
 input[type=text], select { background: #101113; border: 1px solid #46484f; border-radius: 4px; padding: 6px 8px; height: 33px; }
 input[type=text]:focus, select:focus, button:focus { outline: 2px solid #ff8178; outline-offset: 1px; }
@@ -32,14 +33,33 @@ input:-ms-input-placeholder { color: #8f9097 !important; }
 button { background: #303238; border: 1px solid #50525a; border-radius: 4px; padding: 5px 12px; height: 33px; cursor: pointer; }
 button:hover { background: #3c3e46; }
 button[disabled] { opacity: .45; cursor: default; }
-#go { background: #ff3b30; border-color: #ff3b30; color: #17181b; font-weight: 700; padding: 5px 26px; }
-#go:hover { background: #ff5d54; }
-.preset { display: block; width: 100%; height: auto; text-align: left; margin: 0 0 6px; padding: 8px 10px; background: #26272c; border-color: #26272c; }
+button.main { background: #ff3b30; border-color: #ff3b30; color: #17181b; font-weight: 700; }
+button.main:hover { background: #ff5d54; }
+button.link { background: none; border: 0; padding: 0 4px; height: auto; color: #ff8178; text-decoration: underline; }
+#pickIn { display: block; width: 100%; height: auto; padding: 20px; font-size: 17px; font-weight: 600; background: #1e1f23; border: 2px dashed #50525a; }
+#pickIn:hover { border-color: #ff8178; }
+#pickIn.has { border-style: solid; padding: 13px 16px; text-align: left; }
+#pickIn span { display: block; font-size: 13px; font-weight: 400; color: #a9aab0; }
+#pickIn b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#presets { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+.cell { flex: 0 0 auto; width: 50%; padding: 4px; display: flex; }
+.preset { flex: 1 1 0%; min-width: 0; height: auto; text-align: left; padding: 11px 13px; background: #26272c; border: 2px solid #26272c; }
 .preset.on { border-color: #ff3b30; background: #33272a; }
-.preset b { display: block; }
-.mine { display: flex; }
-.mine .preset { flex: 1 1 0%; }
-.mine .del { margin-left: 6px; }
+.preset b { display: block; font-size: 15px; }
+#go, #stop { width: 100%; height: 52px; font-size: 18px; }
+#now { font-size: 16px; font-weight: 600; margin-top: 12px; }
+#steps { display: none; margin: 14px 0 2px; }
+#steps div { flex: 1 1 0%; border-top: 4px solid #3a3c43; margin-right: 6px; padding-top: 5px; color: #a9aab0; font-size: 13px; }
+#steps div.did { border-color: #a5524d; }
+#steps div.doing { border-color: #ff3b30; color: #e9e9ea; font-weight: 600; }
+.card { display: none; margin-top: 14px; padding: 16px 18px; background: #1e1f23; border-left: 4px solid #ff3b30; border-radius: 4px; }
+.card ol { margin: 8px 0 12px; padding-left: 22px; }
+.card li { margin: 5px 0; }
+.card button { margin: 4px 6px 0 0; }
+#after { border-color: #4caf6d; }
+#advBtn { margin-top: 30px; }
+#adv { display: none; margin-top: 8px; border-top: 1px solid #34363c; }
+.del { margin-left: 6px; height: auto; }
 .group { border-top: 1px solid #34363c; }
 .group > button { width: 100%; text-align: left; background: none; border: 0; padding: 10px 0; height: auto; font-weight: 600; font-size: 15px; }
 .group > button span { color: #a9aab0; font-weight: 400; font-size: 12.5px; margin-left: 8px; }
@@ -55,58 +75,84 @@ button[disabled] { opacity: .45; cursor: default; }
 .set .err { color: #ff8178; font-size: 12.5px; }
 .set.bad input { border-color: #ff3b30; }
 .swatch { flex: 0 0 33px; height: 33px; border-radius: 4px; margin-right: 6px; border: 1px solid #50525a; }
-#bar { flex: 0 0 auto; background: #1e1f23; border-top: 1px solid #34363c; padding: 14px 22px; }
-#status { margin-left: 16px; flex: 1 1 0%; min-width: 0; }
-#status .help { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#bar .row { align-items: center; }
-#log { display: none; margin: 12px 0 0; height: 130px; overflow: auto; background: #101113; border-radius: 4px; padding: 8px 10px; font: 12px/1.4 Consolas, monospace; white-space: pre-wrap; }
-#after { display: none; }
+#log { margin: 6px 0 0; height: 150px; overflow: auto; background: #101113; border-radius: 4px; padding: 8px 10px; font: 12px/1.4 Consolas, monospace; white-space: pre-wrap; }
 .hide { display: none; }
 </style>
 </head>
 <body>
-<div id="page">
-  <div id="main">
-    <div id="left">
-      <h1>Song to OS sequence</h1>
-      <label class="top" for="input">Song</label>
-      <div class="row"><input type="text" id="input" spellcheck="false"><button id="pickIn">Browse</button></div>
-      <label class="top" for="output">Save as</label>
-      <div class="row"><input type="text" id="output" spellcheck="false"><button id="pickOut">Browse</button></div>
-      <label class="top" style="font-weight:400"><input type="checkbox" id="preview" checked> Make a preview WAV and score it</label>
-      <div class="help">Sounds like OS's own export. Saved next to the sequence.</div>
-      <h2>Presets</h2>
-      <div id="presets"></div>
-      <div class="row" style="margin-top:10px"><input type="text" id="presetName" placeholder="Preset name" title="Name for your preset"><button id="savePreset">Save preset</button></div>
-      <div class="help">Type a name to keep the current settings.</div>
-      <label class="top" for="python">Python command</label>
-      <input type="text" id="python" style="width:100%" spellcheck="false">
-    </div>
-    <div id="right">
-      <div class="row" style="align-items:center">
-        <input type="text" id="find" placeholder="Find a setting" title="Find a setting"><button id="clearFind">Show all</button><button id="expand">Open all</button>
-      </div>
-      <div class="help" style="margin:4px 0 14px">Type to find a setting. Red names differ from the chosen preset.</div>
-      <div id="groups"></div>
-    </div>
+<div id="page"><div id="col">
+  <h1>MarkerFFT</h1>
+  <div class="help">Turns a song into a sequence you can play on Online Sequencer.</div>
+
+  <div id="setup" class="card">
+    <b id="setupTitle"></b>
+    <div id="setupText"></div>
+    <button id="setupGo" class="main"></button><button id="setupAgain">Check again</button>
   </div>
-  <div id="bar">
-    <div class="row">
-      <button id="go">Convert</button><button id="stop" class="hide">Stop</button>
-      <div id="status"><div id="now">Choose a song to start.</div><div id="detail" class="help"></div></div>
-      <div id="after"><button id="play">Play preview</button><button id="show">Show file</button></div>
-      <button id="logBtn">Log</button>
+
+  <div class="step">
+    <h2><span>1</span>Choose your song</h2>
+    <button id="pickIn"></button>
+  </div>
+
+  <div class="step">
+    <h2><span>2</span>Choose a style</h2>
+    <div id="presets"></div>
+  </div>
+
+  <div class="step">
+    <h2><span>3</span>Make the sequence</h2>
+    <button id="go" class="main">Convert</button><button id="stop" class="hide">Stop</button>
+    <div id="steps" class="row"></div>
+    <div id="now"></div>
+    <div id="detail" class="help"></div>
+    <button id="fix" class="hide" style="margin-top:8px">Try again with less memory</button>
+    <div id="after" class="card">
+      <b>Your sequence is ready! Here's how to play it:</b>
+      <ol>
+        <li>Open Online Sequencer and show the file with the buttons below.</li>
+        <li>Drag the file onto the Online Sequencer page, and press OK if it asks.</li>
+        <li>Press play!</li>
+      </ol>
+      <button id="openOS" class="main">Open Online Sequencer</button><button id="show">Show the file</button><button id="play">Listen to the preview</button>
     </div>
+    <label class="top" style="font-weight:400; margin-top:14px"><input type="checkbox" id="preview" checked> Also make a preview to listen to (takes a bit longer)</label>
+    <div id="where" class="help"></div>
+  </div>
+
+  <button id="advBtn">Show advanced settings</button>
+  <div id="adv">
+    <h3>Files</h3>
+    <label class="top" for="input">Song</label>
+    <div class="row"><input type="text" id="input" spellcheck="false"></div>
+    <label class="top" for="output">Save as</label>
+    <div class="row"><input type="text" id="output" spellcheck="false"><button id="pickOut">Browse</button></div>
+
+    <h3>Sound and look</h3>
+    <div class="row">
+      <input type="text" id="find" placeholder="Find a setting" title="Find a setting"><button id="clearFind">Show all</button><button id="expand">Open all</button>
+    </div>
+    <div class="help" style="margin:4px 0 10px">Red names differ from the chosen style.</div>
+    <div id="groups"></div>
+
+    <h3>Save these settings as your own style</h3>
+    <div class="row"><input type="text" id="presetName" placeholder="Name" title="Name for your style"><button id="savePreset">Save style</button></div>
+
+    <h3>If something goes wrong</h3>
+    <label class="top" for="python">Python command</label>
+    <div class="row"><input type="text" id="python" spellcheck="false"></div>
+    <div class="help">Found automatically. Only change it if you know you need another one.</div>
+    <label class="top">Log of the last conversion</label>
     <div id="log"></div>
   </div>
-</div>
+</div></div>
 
 <script>
 var fso = new ActiveXObject('Scripting.FileSystemObject'), shell = new ActiveXObject('WScript.Shell');
 var ROOT = decodeURIComponent(location.href.replace(/^file:\/\/\//i, '').replace(/^file:/i, '')).replace(/\//g, '\\').replace(/\\[^\\]*$/, '');
 var TEMP = shell.ExpandEnvironmentStrings('%TEMP%') + '\\osfft_gui';
 var MINE = ROOT + '\\gui_settings.json';
-var spec, defaults, values = {}, base = {}, baseName = '', saved = { presets: [] }, byKey = {}, running = null, last = null;
+var spec, defaults, values = {}, base = {}, baseName = '', saved = { presets: [] }, byKey = {}, running = null, last = null, python = 'checking', failed = false;
 
 function el(id) { return document.getElementById(id); }
 function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -179,7 +225,7 @@ function buildSetting(s) {
   input.id = id;
   if (s.type === 'color') { swatch = make('div', 'swatch'); ctl.appendChild(swatch); }
   ctl.appendChild(input);
-  var back = make('button', 'back', 'Undo'); back.title = 'Back to the preset\'s value'; ctl.appendChild(back);
+  var back = make('button', 'back', 'Undo'); back.title = 'Back to the style\'s value'; ctl.appendChild(back);
   row.appendChild(text); row.appendChild(ctl);
   var item = byKey[s.key] = { s: s, row: row, bad: false };
   item.paint = function () { row.className = 'set' + (item.bad || !same(values[s.key], base[s.key]) ? ' changed' : '') + (item.bad ? ' bad' : ''); if (swatch && !item.bad) swatch.style.background = '#' + values[s.key]; };
@@ -238,23 +284,25 @@ function paintPresets() {
   function add(p, mine) {
     var on = p.name === baseName, b = make('button', 'preset' + (on ? ' on' : ''));
     b.appendChild(make('b', '', p.name + (on && custom ? ' (changed)' : '')));
-    b.appendChild(make('span', 'help', p.help || 'Your preset'));
+    b.appendChild(make('span', 'help', p.help || 'Your own style'));
     b.onclick = function () { if (on && custom && !confirm('Undo your changes and go back to "' + p.name + '"?')) return; usePreset(p); };
-    if (!mine) { box.appendChild(b); return; }
-    var row = make('div', 'mine'), d = make('button', 'del', 'Delete');
+    var row = make('div', 'cell'); row.appendChild(b); box.appendChild(row);
+    if (!mine) return;
+    var d = make('button', 'del', 'Delete');
     d.onclick = function () {
-      if (!confirm('Delete your preset "' + p.name + '"?')) return;
+      if (!confirm('Delete your style "' + p.name + '"?')) return;
       saved.presets = saved.presets.filter(function (x) { return x !== p; });
       if (on) usePreset(spec.presets[0]); else paintPresets();
       keep();
     };
-    row.appendChild(b); row.appendChild(d); box.appendChild(row);
+    row.appendChild(d);
   }
   spec.presets.forEach(function (p) { add(p, false); });
   saved.presets.forEach(function (p) { add(p, true); });
 }
 function keep() {
   saved.python = el('python').value;
+  saved.advanced = el('adv').style.display === 'block';
   saved.last = { preset: baseName, values: values, preview: el('preview').checked };
   try { write(MINE, JSON.stringify(saved, null, 1)); } catch (e) { el('detail').textContent = 'Could not save your settings: ' + e.message; }
 }
@@ -262,9 +310,9 @@ el('savePreset').onclick = function () {
   var name = el('presetName').value.replace(/^\s+|\s+$/g, ''), bad = anyBad();
   if (!name) { el('presetName').focus(); return; }
   if (bad) { alert('Fix "' + bad + '" first.'); return; }
-  if (spec.presets.some(function (p) { return p.name === name; })) { alert('That name belongs to a built-in preset. Choose another.'); return; }
+  if (spec.presets.some(function (p) { return p.name === name; })) { alert('That name belongs to a built-in style. Choose another.'); return; }
   var old = saved.presets.filter(function (p) { return p.name === name; })[0], p = { name: name, values: copy(values) };
-  if (old && !confirm('Replace your preset "' + name + '"?')) return;
+  if (old && !confirm('Replace your style "' + name + '"?')) return;
   saved.presets = saved.presets.filter(function (x) { return x !== old; }).concat([p]);
   el('presetName').value = ''; usePreset(p); keep();
 };
@@ -282,12 +330,14 @@ function pick(mode) {
     clearInterval(timer); el('pickIn').disabled = el('pickOut').disabled = false;
     var path = fso.FileExists(out) ? read(out) : '';
     if (!path) return;
-    if (mode === 'save') el('output').value = path; else { el('input').value = path; nameOutput(); }
+    if (mode === 'save') el('output').value = path; else setSong(path);
     ['input', 'output'].forEach(function (id) { el(id).title = el(id).value; el(id).scrollLeft = 99999; });   // show the file name
     ready();
   }, 200);
 }
 var autoName = '';
+function setSong(path) { el('input').value = path; nameOutput(); fresh(); }
+function fresh() { last = null; failed = false; el('after').style.display = 'none'; el('fix').className = 'hide'; el('steps').style.display = 'none'; }
 function nameOutput() {            // follow the song's name until the user picks their own
   var p = clean('input');
   if (el('output').value && el('output').value !== autoName) return;
@@ -297,21 +347,76 @@ function nameOutput() {            // follow the song's name until the user pick
 function clean(id) { return el(id).value.replace(/^[\s"]+|[\s"]+$/g, ''); }
 el('pickIn').onclick = function () { pick('open'); };
 el('pickOut').onclick = function () { pick('save'); };
-el('input').addEventListener('input', function () { nameOutput(); ready(); });
+el('input').addEventListener('input', function () { nameOutput(); fresh(); ready(); });
 el('output').addEventListener('input', ready);
 function ready() {
+  var bad = anyBad(), song = clean('input'), there = song && fso.FileExists(song), out = clean('output'), msg = '', b = el('pickIn');
+  b.className = there ? 'has' : ''; b.innerHTML = '';
+  b.appendChild(make('b', '', there ? fso.GetFileName(song) : 'Click to choose a song'));
+  b.appendChild(make('span', '', there ? 'Click to choose a different one' : 'MP3, WAV, FLAC, OGG and more'));
+  b.title = there ? song : '';
+  el('where').textContent = there && out ? 'It will be saved as ' + fso.GetFileName(out) + (fso.GetParentFolderName(out).toLowerCase() === fso.GetParentFolderName(song).toLowerCase() ? ', next to your song.' : ' in ' + (fso.GetParentFolderName(out) || ROOT) + '.') : '';
   if (running) return;
-  var bad = anyBad(), song = clean('input'), msg = '';
-  if (bad) msg = 'Fix "' + bad + '" first.';
-  else if (!song) msg = 'Choose a song to start.';
-  else if (!fso.FileExists(song)) msg = 'That song file doesn\'t exist.';
-  else if (!/\.(sequence|json)$/i.test(clean('output'))) msg = 'The output name must end in .sequence or .json.';
-  el('go').disabled = !!msg; el('now').textContent = msg || 'Ready.';
-  if (!last) el('detail').textContent = '';
+  if (python === 'checking') msg = 'Getting ready...';
+  else if (python !== 'ready') msg = 'Finish the setup at the top first.';
+  else if (bad) msg = 'Fix "' + bad + '" in the advanced settings first.';
+  else if (!song) msg = 'Choose a song first.';
+  else if (!there) msg = 'That song file doesn\'t exist.';
+  else if (!/\.(sequence|json)$/i.test(out)) msg = 'The output name must end in .sequence or .json.';
+  el('go').disabled = !!msg;
+  if (last || failed) return;                  // leave the result on screen
+  el('now').textContent = msg || 'Ready! Press Convert.'; el('detail').textContent = msg ? '' : 'A full song usually takes a few minutes.';
 }
 
+/* ---- finding Python ---- */
+var PYTHONS = ['py', 'python', 'python3'];
+function pyCommand(name) { return /\s/.test(name) && fso.FileExists(name) ? quote(name) : name; }
+function checkPython() {
+  var first = clean('python'), list = (first ? [first] : []).concat(PYTHONS.filter(function (p) { return p !== first; })), found = null, i = 0;
+  python = 'checking'; ready();
+  (function next() {
+    if (i >= list.length) return done();
+    var name = list[i++], out = TEMP + '\\python.txt', end = TEMP + '\\python_end.txt', t0 = new Date();
+    try { remove(out); remove(end); } catch (e) { out += i; end += i; }
+    shell.CurrentDirectory = ROOT;
+    shell.Run('cmd /d /s /c "(' + pyCommand(name) + ' osfft\\check.py > ' + quote(out) + ' 2>&1) & echo end> ' + quote(end) + '"', 0, false);
+    var timer = setInterval(function () {
+      if (!fso.FileExists(end) && new Date() - t0 < 20000) return;
+      clearInterval(timer);
+      var said = ''; try { said = read(out); } catch (e) {}
+      if (/^READY/m.test(said)) { found = { name: name, ok: true }; return done(); }
+      if (/^MISSING/m.test(said) && !found) found = { name: name, ok: false };
+      next();
+    }, 100);
+  })();
+  function done() {
+    python = found ? found.ok ? 'ready' : 'packages' : 'none';
+    if (found) el('python').value = found.name;
+    el('setup').style.display = python === 'ready' ? 'none' : 'block';
+    if (python === 'none') {
+      el('setupTitle').textContent = 'MarkerFFT needs Python, a free program.';
+      el('setupText').textContent = 'Download it, run the installer, then come back here and press "Check again". If the installer shows a box about PATH, tick it.';
+      el('setupGo').textContent = 'Get Python';
+    } else if (python === 'packages') {
+      el('setupTitle').textContent = 'One more thing to install.';
+      el('setupText').textContent = 'MarkerFFT uses a few free Python add-ons. This opens a black window that downloads them, and it only has to be done once. It can take a few minutes.';
+      el('setupGo').textContent = 'Install them';
+    }
+    ready();
+  }
+}
+function installPackages() {
+  var end = TEMP + '\\setup_end.txt'; remove(end); shell.CurrentDirectory = ROOT;
+  shell.Run('cmd /d /s /c "title MarkerFFT setup & (' + pyCommand(clean('python')) + ' -m pip install -r requirements.txt || (echo. & echo Something went wrong. The lines above say what. & pause)) & echo end> ' + quote(end) + '"', 1, false);
+  el('setupGo').disabled = true; el('setupText').textContent = 'Installing in the black window. This page continues by itself when it\'s done.';
+  var timer = setInterval(function () { if (python === 'packages' && !fso.FileExists(end)) return; clearInterval(timer); el('setupGo').disabled = false; if (python === 'packages') checkPython(); }, 500);
+}
+el('setupGo').onclick = function () { if (python === 'none') shell.Run('https://www.python.org/downloads/'); else installPackages(); };
+el('setupAgain').onclick = function () { el('setupGo').disabled = false; checkPython(); };
+el('python').addEventListener('change', checkPython);
+
 /* ---- running ---- */
-var STEPS = [[/^\[1\/3\]/, 'Finding pitches and noise'], [/^\[2\/3\]/, 'Building markers'], [/^\[3\/3\]/, 'Writing the file'], [/^Rendering preview/, 'Rendering the preview']];
+var STEPS = [[/^\[1\/3\]/, 'Listening to the song'], [/^\[2\/3\]/, 'Building the sequence'], [/^\[3\/3\]/, 'Saving'], [/^Rendering preview/, 'Making the preview']];
 function convert() {
   ready(); if (el('go').disabled || running) return;
   var song = clean('input'), out = clean('output'), wav = el('preview').checked ? out.replace(/\.\w+$/, '_preview.wav') : null;
@@ -325,10 +430,10 @@ function convert() {
   write(f.job, JSON.stringify({ input: song, output: out, preview: wav, pid_file: f.pid, settings: values }));
   shell.CurrentDirectory = ROOT;
   var env = shell.Environment('PROCESS'); env('PYTHONUTF8') = '1'; env('PYTHONDONTWRITEBYTECODE') = '1';
-  var py = clean('python') || 'python'; if (/\s/.test(py) && fso.FileExists(py)) py = quote(py);
+  var py = pyCommand(clean('python') || 'python');
   shell.Run('cmd /d /s /c "(' + py + ' -u -W ignore main.py --job ' + quote(f.job) + ' > ' + quote(f.log) + ' 2>&1 && (echo ok> ' + quote(f.end) + ') || (echo failed> ' + quote(f.end) + '))"', 0, false);
-  running = { f: f, t0: new Date(), out: out, wav: wav, stopped: false }; last = null;
-  el('go').className = 'hide'; el('stop').className = ''; el('stop').disabled = false; el('after').style.display = 'none';
+  running = { f: f, t0: new Date(), out: out, wav: wav, stopped: false }; fresh();
+  el('go').className = 'hide'; el('stop').className = ''; el('stop').disabled = false;
   running.timer = setInterval(watch, 500); watch();
 }
 function logText() {               // Python still has the log open, so read a copy
@@ -337,31 +442,33 @@ function logText() {               // Python still has the log open, so read a c
 }
 function clock(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function watch() {
-  var text = running.text = logText(), step = 'Starting Python', box = el('log');
+  var text = running.text = logText(), at = -1, box = el('log'), bar = el('steps');
   if (box.textContent !== text) { box.textContent = text; box.scrollTop = box.scrollHeight; }
-  text.split(/\r?\n/).forEach(function (l) { STEPS.forEach(function (s) { if (s[0].test(l)) step = s[1]; }); });
-  el('now').textContent = running.stopped ? 'Stopping...' : step + '...';
-  el('detail').textContent = clock(new Date() - running.t0) + ' so far';
+  text.split(/\r?\n/).forEach(function (l) { STEPS.forEach(function (s, i) { if (s[0].test(l)) at = i; }); });
+  bar.style.display = 'flex'; bar.innerHTML = '';
+  STEPS.forEach(function (s, i) { if (i < 3 || running.wav) bar.appendChild(make('div', i < at ? 'did' : i === at ? 'doing' : '', s[1])); });
+  el('now').textContent = running.stopped ? 'Stopping...' : (at < 0 ? 'Starting' : STEPS[at][1]) + '...';
+  el('detail').textContent = clock(new Date() - running.t0) + ' so far. A full song usually takes a few minutes, and you can use your PC meanwhile.';
   if (fso.FileExists(running.f.end)) finish(/ok/.test(read(running.f.end)), text);
 }
 function finish(ok, text) {
   var r = running, m; clearInterval(r.timer); running = null; last = r;
-  el('go').className = ''; el('stop').className = 'hide'; ready();
-  if (r.stopped) { el('now').textContent = 'Stopped.'; el('detail').textContent = 'Nothing was saved over your files unless a step had already finished.'; return; }
+  el('go').className = 'main'; el('stop').className = 'hide'; el('steps').style.display = 'none'; failed = !ok; ready();
+  if (r.stopped) { last = null; failed = true; el('now').textContent = 'Stopped.'; el('detail').textContent = 'Press Convert to start over.'; return; }
   if (!ok) {
-    m = /PROBLEM: (.+)/.exec(text);
-    var lines = text.replace(/\s+$/, '').split(/\r?\n/), end = lines[lines.length - 1];
-    el('now').textContent = 'It didn\'t work.';
-    el('detail').textContent = m ? m[1] : /not recognized|was not found/.test(text) ? 'Python wasn\'t found. Check the Python command.' : /MemoryError|paging file/.test(text) ? 'Your PC ran out of memory. Close some programs or lower "Jobs at once".' : end;
-    el('log').style.display = 'block'; return;
+    last = null; m = /PROBLEM: (.+)/.exec(text);
+    var lines = text.replace(/\s+$/, '').split(/\r?\n/), memory = /MemoryError|paging file|allocate/i.test(text);
+    el('now').textContent = 'That didn\'t work.';
+    if (!m && /not recognized|was not found|No module named/.test(text)) { failed = false; checkPython(); return; }
+    el('detail').textContent = m ? m[1] : memory ? 'Your PC ran out of memory. Close some programs, or try again with less memory (slower, same result).' : 'Something unexpected went wrong: ' + lines[lines.length - 1] + ' The full log is at the bottom of the advanced settings.';
+    if (memory && values.workers > 1) el('fix').className = '';
+    return;
   }
-  var n = /^\s+([\d,]+) markers\s*$/m.exec(text), part = [];
-  if (n) part.push(n[1] + ' markers');
-  part.push((fso.GetFile(r.out).Size / 1e6).toFixed(1) + ' MB'); part.push('took ' + clock(new Date() - r.t0));
-  [['attack_match', 'attack match '], ['spectral_err_dB', 'tone error ']].forEach(function (x) { var q = new RegExp(x[0] + '\\s+([\\d.]+)').exec(text); if (q) part.push(x[1] + Number(q[1]).toFixed(2) + (x[0] === 'spectral_err_dB' ? ' dB' : '')); });
-  var big = fso.GetFile(r.out).Size > 28000000;      // OS saves bigger files but then can't load them
-  el('now').textContent = 'Done: ' + fso.GetFileName(r.out) + (big ? '. Over 28 MB: OS will save it but not load it.' : '');
-  el('detail').textContent = part.join(', ');
+  var n = /^\s+([\d,]+) markers\s*$/m.exec(text), part = [], size = fso.GetFile(r.out).Size, big = size > 28000000;      // OS saves bigger files but then can't load them
+  part.push((size / 1e6).toFixed(1) + ' MB'); if (n) part.push(n[1] + ' markers'); part.push('took ' + clock(new Date() - r.t0));
+  if (el('adv').style.display === 'block') [['attack_match', 'attack match '], ['spectral_err_dB', 'tone error ']].forEach(function (x) { var q = new RegExp(x[0] + '\\s+([\\d.]+)').exec(text); if (q) part.push(x[1] + Number(q[1]).toFixed(2) + (x[0] === 'spectral_err_dB' ? ' dB' : '')); });
+  el('now').textContent = big ? 'Done, but it\'s too big to publish.' : 'Done!';
+  el('detail').textContent = (big ? 'You can still open and play it. To publish it, use the "Publish on OS" style. ' : 'Small enough to publish. ') + part.join(', ') + '.';
   el('after').style.display = 'block'; el('play').style.display = r.wav ? '' : 'none';
 }
 function stop() {
@@ -375,7 +482,10 @@ el('go').onclick = convert;
 el('stop').onclick = function () { if (confirm('Stop this conversion?')) stop(); };
 el('play').onclick = function () { shell.Run(quote(last.wav)); };
 el('show').onclick = function () { shell.Run('explorer.exe /select,' + quote(last.out)); };
-el('logBtn').onclick = function () { var b = el('log'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; b.scrollTop = b.scrollHeight; };
+el('openOS').onclick = function () { shell.Run('https://onlinesequencer.net/'); };
+el('fix').onclick = function () { values.workers = 1; byKey.workers.load(); paintPresets(); convert(); };
+function advanced(on) { el('adv').style.display = on ? 'block' : 'none'; el('advBtn').textContent = on ? 'Hide advanced settings' : 'Show advanced settings'; }
+el('advBtn').onclick = function () { advanced(el('adv').style.display !== 'block'); };
 el('find').addEventListener('input', paintGroups);
 el('clearFind').onclick = function () { el('find').value = ''; paintGroups(); };
 el('expand').onclick = function () { var all = spec.groups.every(function (g) { return g.shown; }); spec.groups.forEach(function (g) { g.shown = !all; }); paintGroups(); };
@@ -383,18 +493,18 @@ window.onbeforeunload = function () { if (running) return 'A conversion is still
 
 /* ---- start ---- */
 (function () {
-  try { window.resizeTo(Math.min(1120, screen.availWidth), Math.min(820, screen.availHeight)); } catch (e) {}
+  try { window.resizeTo(Math.min(860, screen.availWidth), Math.min(900, screen.availHeight)); } catch (e) {}
   if (!fso.FolderExists(TEMP)) fso.CreateFolder(TEMP);
   spec = JSON.parse(read(ROOT + '\\osfft\\settings.json')); defaults = readDefaults();
   var offered = {}; spec.groups.forEach(function (g) { g.settings.forEach(function (x) { offered[x.key] = 1; }); });
   for (var d in defaults) if (!offered[d]) delete defaults[d];       // fixed ones, like the sample rate
-  if (fso.FileExists(MINE)) { try { saved = JSON.parse(read(MINE)); saved.presets = saved.presets || []; } catch (e) { alert('gui_settings.json could not be read, so your saved presets are missing. The file was left as it is.'); MINE = ROOT + '\\gui_settings_new.json'; } }
-  el('python').value = saved.python || 'python';
+  if (fso.FileExists(MINE)) { try { saved = JSON.parse(read(MINE)); saved.presets = saved.presets || []; } catch (e) { alert('gui_settings.json could not be read, so your own styles are missing. The file was left as it is.'); MINE = ROOT + '\\gui_settings_new.json'; } }
+  el('python').value = saved.python || ''; advanced(!!saved.advanced);
   buildGroups();
   var l = saved.last, start = spec.presets.concat(saved.presets).filter(function (p) { return l && p.name === l.preset; })[0] || spec.presets[0];
   usePreset(start);
   if (l) { values = mix(values, l.values); for (var k in byKey) byKey[k].load(); paintPresets(); el('preview').checked = l.preview !== false; }
-  ready();
+  checkPython();
 })();
 </script>
 </body>

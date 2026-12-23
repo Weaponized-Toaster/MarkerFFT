@@ -51,30 +51,30 @@ Every voice is one long note. Hundreds of thousands of volume, pan and detune ma
 
 ## 🚀 Quick start
 
-1. **Get the code.** Either clone it:
-   ```powershell
-   git clone https://github.com/Weaponized-Toaster/MarkerFFT.git
-   cd MarkerFFT
-   ```
-   …or press **Code → Download ZIP** on GitHub and unzip it.
+### 🖱️ The easy way *(Windows)*
 
-2. **Install the Python packages** ([Python 3](https://www.python.org/downloads/) required, tested with 3.14):
-   ```powershell
-   pip install -r requirements.txt
-   ```
+1. On GitHub, press **Code → Download ZIP**, then **unzip it** (right-click → *Extract All*).
+2. Double-click **`OS FFT.hta`** in the unzipped folder.
+3. If Python or its add-ons are missing, the window says so at the top and gives you a button for it.
+   You only do this once.
+4. **Choose your song**, choose a **style**, and press <kbd>Convert</kbd>.
+5. When it's done, open [Online Sequencer](https://onlinesequencer.net), drag the file onto the page,
+   press OK, and press play. 🎉
 
-3. **Convert a song.**
-   - 🖱️ Double-click **`OS FFT.hta`**, pick a song, press <kbd>Convert</kbd>. *(Windows)*
-   - ⌨️ Or run `python main.py song.mp3` *(anywhere)*
+### ⌨️ The command line *(anywhere)*
 
-4. **Import it into OS.** Open [onlinesequencer.net](https://onlinesequencer.net), then import the
-   `.sequence` file. Press play. 🎉
+```powershell
+git clone https://github.com/Weaponized-Toaster/MarkerFFT.git
+cd MarkerFFT
+pip install -r requirements.txt
+python main.py song.mp3
+```
 
 ### 📋 Requirements
 
 | | |
 |:--|:--|
-| **Python** | 3.x (tested with 3.14) plus `numpy`, `scipy`, `librosa`, `soundfile`, `numba` |
+| **Python** | [3.9 or newer](https://www.python.org/downloads/) (tested with 3.14) plus `numpy`, `scipy`, `librosa`, `soundfile`, `numba` |
 | **GUI** | Windows (it uses `mshta`, which comes with Windows) |
 | **Command line** | Anywhere Python runs |
 | **Memory** | About 8 GB free is comfortable. Lower *Jobs at once* if you have less. |
@@ -101,18 +101,24 @@ from it without any server. Keep it next to `main.py` and the `osfft` folder.
 
 ### How to use it
 
-1. <kbd>Browse</kbd> for a song. The output name is filled in for you.
-2. Pick a **preset** (or don't: *Publish on OS* is a good start).
-3. Change any settings you like. Each one has a short explanation, an <kbd>Undo</kbd> button, and
-   each group shows how many settings you've changed. Use the search box to find a setting by name.
-4. Press <kbd>Convert</kbd>. Progress shows live; <kbd>Stop</kbd> cancels without touching any old file.
-5. When it's done: <kbd>Play preview</kbd>, <kbd>Show file</kbd> or <kbd>Log</kbd>.
+1. **Choose your song.** The sequence is saved next to it, with a name filled in for you.
+2. **Choose a style.** *Publish on OS* is a good start.
+3. Press <kbd>Convert</kbd>. The steps light up as it works, and <kbd>Stop</kbd> cancels without
+   touching any old file.
+4. When it's done, the window tells you how to play it, with buttons to open Online Sequencer, show
+   the file and listen to the preview.
+
+**Want more control?** Press <kbd>Show advanced settings</kbd> for every setting, where to save, and
+the log. Each setting has a short explanation and an <kbd>Undo</kbd> button, and there's a search box.
 
 > [!TIP]
-> Found settings you love? **Save them as your own preset.** They're kept in `gui_settings.json`
+> Found settings you love? **Save them as your own style** at the bottom of the
+> advanced settings. They're kept in `gui_settings.json`
 > next to the GUI.
 
 ### 🎚️ Presets
+
+The window calls these *styles*.
 
 | Preset | What it's for | What it changes |
 |:--|:--|:--|
@@ -389,7 +395,8 @@ ffmpeg to open.
 <details>
 <summary><b>My computer runs out of memory.</b></summary>
 
-Lower **Jobs at once** (`--workers`) to 1 or 2. The result is exactly the same, just slower.
+Press **Try again with less memory** when the GUI offers it, or lower **Jobs at once** (`--workers`) to
+1 or 2. The result is exactly the same, just slower.
 
 </details>
 
