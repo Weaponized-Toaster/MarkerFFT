@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarkerFFT: turn a song into an Online Sequencer sequence</title>
+<meta name="description" content="Drop in a song and get a sequence that plays it on Online Sequencer. Free, and your song never leaves your computer.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317181b'/%3E%3Cpath d='M3 13V8M6.3 13V3M9.7 13V6M13 13v-3' stroke='%23ff3b30' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>MarkerFFT</h1>
+    <p class="help">Turns a song into a sequence you can play on Online Sequencer. Your song never leaves your computer.</p>
+  </header>
+  <noscript><p class="card bad">This page needs JavaScript to work.</p></noscript>
+
+  <section>
+    <h2><span>1</span>Choose your song</h2>
+    <input type="file" id="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus" class="unseen" tabindex="-1" aria-hidden="true">
+    <button id="pick"><b id="songName">Click to choose a song, or drop it here</b><span id="songNote">MP3, WAV, FLAC, M4A and more</span></button>
+  </section>
+
+  <section>
+    <h2><span>2</span>Choose a style</h2>
+    <div id="presets"></div>
+  </section>
+
+  <section>
+    <h2><span>3</span>Make the sequence</h2>
+    <button id="go" class="main" disabled>Convert</button>
+    <button id="stop" hidden>Stop</button>
+    <div id="progress" hidden>
+      <div id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <ol id="steps"><li>Listening to the song</li><li>Building the sequence</li><li>Saving</li></ol>
+    </div>
+    <p id="now" role="status">Choose a song first.</p>
+    <p id="detail" class="help"></p>
+    <button id="fix" hidden>Try again with less memory</button>
+    <div id="after" class="card" hidden>
+      <b>Your sequence is ready! Here's how to play it:</b>
+      <ol>
+        <li>Download the sequence.</li>
+        <li>Open Online Sequencer, drag the file onto the grid, and press OK.</li>
+        <li>Press play!</li>
+      </ol>
+      <div class="buttons">
+        <a id="save" class="button main">Download the sequence</a>
+        <a class="button" href="https://onlinesequencer.net/" target="_blank" rel="noopener">Open Online Sequencer</a>
+        <button id="listen">Listen to a preview</button>
+      </div>
+      <audio id="player" controls hidden></audio>
+    </div>
+  </section>
+
+  <button id="advBtn" aria-expanded="false" aria-controls="adv">Show advanced settings</button>
+  <section id="adv" hidden>
+    <div class="row">
+      <input type="search" id="find" placeholder="Find a setting" aria-label="Find a setting"><button id="expand">Open all</button>
+    </div>
+    <p class="help">Red names differ from the chosen style.</p>
+    <div id="groups"></div>
+    <h3><label for="presetName">Save these settings as your own style</label></h3>
+    <div class="row"><input type="text" id="presetName" placeholder="Name"><button id="savePreset">Save style</button></div>
+    <p class="help">Your styles are kept in this browser.</p>
+  </section>
+
+  <footer class="help">
+    Made by <a href="https://onlinesequencer.net/members/195356">Sans_the_Skeleton</a> with Claude, after <a href="https://onlinesequencer.net/members/102139">spl@</a>'s method.
+    The code is <a href="https://github.com/Weaponized-Toaster/MarkerFFT">on GitHub</a>.
+  </footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

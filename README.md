@@ -51,7 +51,14 @@ Every voice is one long note. Hundreds of thousands of volume, pan and detune ma
 
 ## 🚀 Quick start
 
-### 🖱️ The easy way *(Windows)*
+### 🌐 The website *(nothing to install)*
+
+**[weaponized-toaster.github.io/MarkerFFT](https://weaponized-toaster.github.io/MarkerFFT/)**
+
+Drop in a song, choose a style, press <kbd>Convert</kbd>, and download the sequence. It runs entirely
+in your browser, so your song never leaves your computer, and it sounds the same as the Python version.
+
+### 🖱️ The Windows app
 
 1. On GitHub, press **Code → Download ZIP**, then **unzip it** (right-click → *Extract All*).
 2. Double-click **`OS FFT.hta`** in the unzipped folder.
@@ -357,6 +364,7 @@ flowchart LR
 | 9 | `osfft/sequence.py` | Writes OS's protobuf `.sequence` format. |
 | — | `osfft/render.py`, `osfft/evaluate.py` | Preview and scoring. |
 | — | `osfft/config.py`, `osfft/settings.json` | Every setting with its default, and how the GUI shows them. |
+| — | `docs/`, `osfft/sync_web.py` | The website: the same converter in JavaScript, and a tool that keeps its settings the same as Python's. |
 | — | `osfft/job.py`, `osfft/pick.ps1` | How the GUI runs a conversion and shows Windows' file pickers. |
 
 <details>

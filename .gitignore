@@ -16,6 +16,7 @@ __pycache__/
 *.json
 *.part
 !osfft/settings.json
+!docs/settings.json
 
 # The GUI's saved presets and last settings
 gui_settings.json
